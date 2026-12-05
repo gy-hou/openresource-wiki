@@ -44,7 +44,9 @@ export async function initSearch() {
   let type = params.get('type') ?? '',
     docs: SearchDoc[] | undefined;
   if (!Object.hasOwn(typeLabels, type)) type = '';
-  input.value = params.get('q') ?? '';
+  // A reader can type into the static form before this module loads.
+  if (!input.value) input.value = params.get('q') ?? '';
+  else if (input.value !== params.get('q')) persist();
   if (document.referrer) {
     const ref = new URL(document.referrer);
     if (ref.origin === location.origin && ref.pathname.startsWith(home) && ref.pathname !== location.pathname)

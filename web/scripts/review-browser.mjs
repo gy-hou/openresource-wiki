@@ -38,7 +38,48 @@ async function noOverflow() {
   const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
   assert.ok(metrics[0]<=metrics[1]+1,'Page overflow '+JSON.stringify({url:page.url(),metrics}));
 }
-try {
+async function checkEarlySearchInput() {
+  // The module is deferred. The HTML search field can accept typing before it runs.
+  const bundle = /\/_astro\/SearchPage\.[^/]+\.js(?:\?.*)?$/;
+  const term = '寒蝉效应';
+  const expectedResult = page.locator('#search-results a[href$="/blog/manus-chilling-effect/"]');
+  const input = page.locator('#search-query');
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(bundle, async route => {
+    const response = await route.fetch();
+    await gate;
+    await route.fulfill({response});
+  }, {times:1});
+
+  try {
+    await Promise.all([
+      page.waitForRequest(request => bundle.test(request.url())),
+      page.goto(new URL('search/',base).href, {waitUntil:'commit'}),
+    ]);
+    await input.fill(term);
+    assert.equal(await input.inputValue(),term);
+  } finally {
+    release();
+  }
+
+  await page.waitForLoadState('load');
+  assert.equal(await input.inputValue(),term,'搜索组件初始化覆盖了已输入的查询');
+  assert.equal(new URL(page.url()).searchParams.get('q'),term,'早期输入未同步至 URL');
+  await expectedResult.waitFor({state:'visible'});
+  await page.reload();
+  await expectedResult.waitFor({state:'visible'});
+  assert.equal(await input.inputValue(),term,'刷新后未恢复早期输入');
+  assert.equal(new URL(page.url()).searchParams.get('q'),term);
+}
+
+async function runReview() {
+  await checkEarlySearchInput();
+  checks.earlySearch='暂停首次搜索脚本响应，先输入中文；恢复后保留输入、命中 Manus 文章、同步 q，刷新可复现';
+  if (process.argv.includes('--early-search-only')) {
+    console.log(checks.earlySearch);
+    return;
+  }
   for (let i=0; i<views.length; i++) {
     const [name,label,route]=views[i];
     const viewport=i>=12 ? {width:390,height:844} : {width:1440,height:960};
@@ -159,4 +200,5 @@ try {
   const report={base,browser:browser.version(),screenshots,checks};
   await writeFile(path.join(out,'manifest.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(checks,null,2));
-} finally { await browser.close(); }
+}
+try { await runReview(); } finally { await browser.close(); }

@@ -38,38 +38,14 @@ export async function initGraph() {
   const types = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-type]'));
   const address = new URL(location.href);
   const docUrl = (node: WikiNode) => home.replace(/\/$/, '') + node.route;
-  let graph: Network;
-  try {
-    const response = await fetch(root.dataset.index!);
-    if (!response.ok) throw new Error(String(response.status));
-    graph = await response.json();
-  } catch {
-    count.textContent = '图谱未能加载，可使用下方文字列表。';
-    root.querySelector('details')!.open = true;
-    return;
-  }
-  const keyed = new Map(graph.nodes.map((n) => [n.key, n]));
-  const origin = keyed.get(address.searchParams.get('focus') ?? '');
-  if (origin) {
-    back.href = docUrl(origin);
-    back.textContent = '← 返回原文';
-  } else if (document.referrer) {
-    const ref = new URL(document.referrer);
-    if (
-      ref.origin === location.origin &&
-      ref.pathname.startsWith(home) &&
-      ref.pathname !== location.pathname
-    ) {
-      back.href = ref.href;
-      back.textContent = '← 返回上一页';
-    }
-  }
-  query.value = address.searchParams.get('q') ?? '';
-  tag.value = address.searchParams.get('tag') ?? '';
+  let graph: Network | undefined;
+  const originKey = address.searchParams.get('focus') ?? '';
+  query.value ||= address.searchParams.get('q') ?? '';
+  tag.value ||= address.searchParams.get('tag') ?? '';
   let type = address.searchParams.get('type') ?? '';
   if (!types.some((t) => t.dataset.type === type)) type = '';
-  let visible: Network = graph,
-    selected = origin?.key ?? '',
+  let visible: Network = { nodes: [], edges: [] },
+    selected = originKey,
     zoom = 1,
     center: Point = { x: graphWidth / 2, y: graphHeight / 2 };
   let width = graphWidth,
@@ -125,12 +101,22 @@ export async function initGraph() {
     } else detail.append(html('p', '当前视图中没有直接关联。'));
   }
   function draw() {
+    types.forEach((t) => t.setAttribute('aria-pressed', String(type === t.dataset.type)));
+    for (const [k, v] of [
+      ['q', query.value],
+      ['type', type],
+      ['tag', tag.value],
+    ]) {
+      if (v) address.searchParams.set(k, v);
+      else address.searchParams.delete(k);
+    }
+    history.replaceState(history.state, '', address);
+    if (!graph) return;
     visible = filterNetwork(graph, query.value, type, tag.value);
     width = svg.clientWidth || graphWidth;
     height = svg.clientHeight || graphHeight;
     const { spots, divider, isolates, hubs } = canvasLayout(visible, width, height),
       degree = degreeMap(visible);
-    types.forEach((t) => t.setAttribute('aria-pressed', String(type === t.dataset.type)));
     const byRelevance = [...visible.nodes].sort(
       (a, b) => (degree.get(b.key) ?? 0) - (degree.get(a.key) ?? 0),
     );
@@ -229,15 +215,6 @@ export async function initGraph() {
     zoom = 1;
     center = { x: width / 2, y: height / 2 };
     viewport();
-    for (const [k, v] of [
-      ['q', query.value],
-      ['type', type],
-      ['tag', tag.value],
-    ]) {
-      if (v) address.searchParams.set(k, v);
-      else address.searchParams.delete(k);
-    }
-    history.replaceState(history.state, '', address);
   }
 
   let drag: { id: number; start: Point; center: Point; moved: boolean } | undefined;
@@ -292,7 +269,7 @@ export async function initGraph() {
     query.value = '';
     type = '';
     tag.value = '';
-    selected = origin?.key ?? '';
+    selected = originKey;
     draw();
   });
   types.forEach((t) =>
@@ -303,6 +280,31 @@ export async function initGraph() {
   );
   tag.addEventListener('change', draw);
   query.addEventListener('input', draw);
+  draw();
+  try {
+    const response = await fetch(root.dataset.index!);
+    if (!response.ok) throw new Error(String(response.status));
+    graph = (await response.json()) as Network;
+  } catch {
+    count.textContent = '图谱未能加载，可使用下方文字列表。';
+    root.querySelector('details')!.open = true;
+    return;
+  }
+  const origin = graph.nodes.find((node) => node.key === originKey);
+  if (origin) {
+    back.href = docUrl(origin);
+    back.textContent = '← 返回原文';
+  } else if (document.referrer) {
+    const ref = new URL(document.referrer);
+    if (
+      ref.origin === location.origin &&
+      ref.pathname.startsWith(home) &&
+      ref.pathname !== location.pathname
+    ) {
+      back.href = ref.href;
+      back.textContent = '← 返回上一页';
+    }
+  }
   new ResizeObserver(() => {
     if (Math.abs(svg.clientWidth - width) > 1 || Math.abs(svg.clientHeight - height) > 1) draw();
   }).observe(svg);
