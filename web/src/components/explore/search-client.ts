@@ -31,8 +31,7 @@ export async function initSearch() {
   const root = document.querySelector<HTMLElement>('#wiki-search');
   if (!root) return;
   const el = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-  const input = el<HTMLInputElement>('#search-query'),
-    close = el<HTMLAnchorElement>('#search-close');
+  const input = el<HTMLInputElement>('#search-query');
   const clear = el<HTMLButtonElement>('#search-clear'),
     results = el('#search-results');
   const status = el('#search-status'),
@@ -47,18 +46,6 @@ export async function initSearch() {
   // A reader can type into the static form before this module loads.
   if (!input.value) input.value = params.get('q') ?? '';
   else if (input.value !== params.get('q')) persist();
-  if (document.referrer) {
-    const ref = new URL(document.referrer);
-    if (ref.origin === location.origin && ref.pathname.startsWith(home) && ref.pathname !== location.pathname)
-      close.href = ref.href;
-  }
-  close.addEventListener('click', () => {
-    try {
-      sessionStorage.setItem('orw-search-return', close.href);
-    } catch {
-      /* Closing still works without storage. */
-    }
-  });
   function persist() {
     const address = new URL(location.href);
     for (const [name, value] of [
@@ -145,11 +132,6 @@ export async function initSearch() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.isComposing) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      close.click();
-      return;
-    }
     if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
     const links = Array.from(results.querySelectorAll('a'));
     if (

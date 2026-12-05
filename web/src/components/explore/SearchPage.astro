@@ -5,6 +5,29 @@ import './explore.css';
 ---
 <div id="wiki-search" data-index={url('/data/search.json')} data-home={url('/')}>
   <header class="explore-header"><h1>搜索</h1><a id="search-close" class="utility-link" href={url('/')} aria-label="关闭搜索并返回">关闭 <span aria-hidden="true">×</span></a></header>
+  <script is:inline>
+    // The return control works as soon as the reader can see the search page.
+    (() => {
+      const close = document.getElementById('search-close');
+      const home = new URL(close.href);
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        if (ref.origin === home.origin && ref.pathname.startsWith(home.pathname) && ref.pathname !== location.pathname) {
+          close.href = ref.href;
+        }
+      }
+      close.addEventListener('click', () => {
+        try { sessionStorage.setItem('orw-search-return', close.href); } catch {}
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+        // The global shell handles Escape while the mobile menu is open.
+        if (document.querySelector('#mobile-navigation:not([hidden])')) return;
+        event.preventDefault();
+        close.click();
+      }, true);
+    })();
+  </script>
   <form id="search-form" role="search" action={url('/search/')}>
     <label class="explore-field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>

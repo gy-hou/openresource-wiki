@@ -38,30 +38,37 @@ async function noOverflow() {
   const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
   assert.ok(metrics[0]<=metrics[1]+1,'Page overflow '+JSON.stringify({url:page.url(),metrics}));
 }
-async function checkEarlySearchInput() {
-  // The module is deferred. The HTML search field can accept typing before it runs.
+// Serve the HTML and fetch the real module, but withhold its response from Chromium.
+async function withSearchBundlePaused(enterSearch, interact, discard = false) {
   const bundle = /\/_astro\/SearchPage\.[^/]+\.js(?:\?.*)?$/;
+  const held = Promise.withResolvers();
+  await page.route(bundle, route => held.resolve(route), {times:1});
+  await Promise.all([
+    page.waitForRequest(request => bundle.test(request.url())),
+    enterSearch(),
+  ]);
+  const route = await held.promise;
+  const response = await route.fetch();
+  try {
+    await interact();
+  } finally {
+    if (discard) await route.abort();
+    else await route.fulfill({response});
+    await response.dispose();
+  }
+}
+
+async function checkEarlySearchInput() {
   const term = '寒蝉效应';
   const expectedResult = page.locator('#search-results a[href$="/blog/manus-chilling-effect/"]');
   const input = page.locator('#search-query');
-  let release;
-  const gate = new Promise(resolve => { release = resolve; });
-  await page.route(bundle, async route => {
-    const response = await route.fetch();
-    await gate;
-    await route.fulfill({response});
-  }, {times:1});
-
-  try {
-    await Promise.all([
-      page.waitForRequest(request => bundle.test(request.url())),
-      page.goto(new URL('search/',base).href, {waitUntil:'commit'}),
-    ]);
-    await input.fill(term);
-    assert.equal(await input.inputValue(),term);
-  } finally {
-    release();
-  }
+  await withSearchBundlePaused(
+    () => page.goto(new URL('search/',base).href, {waitUntil:'commit'}),
+    async () => {
+      await input.fill(term);
+      assert.equal(await input.inputValue(),term);
+    }
+  );
 
   await page.waitForLoadState('load');
   assert.equal(await input.inputValue(),term,'搜索组件初始化覆盖了已输入的查询');
@@ -73,11 +80,33 @@ async function checkEarlySearchInput() {
   assert.equal(new URL(page.url()).searchParams.get('q'),term);
 }
 
+async function checkEarlySearchEscape() {
+  await open(article);
+  const origin = page.url();
+  const trigger = page.locator('[data-search-shortcut]');
+  await trigger.focus();
+  await withSearchBundlePaused(
+    () => page.keyboard.press('Enter'),
+    async () => {
+      const input = page.locator('#search-query');
+      await input.waitFor({state:'visible'});
+      await input.focus();
+      await page.keyboard.press('Escape');
+      await page.waitForURL(origin,{waitUntil:'commit',timeout:8000});
+      await page.waitForFunction(() => document.activeElement?.matches('[data-search-shortcut]'));
+    },
+    true
+  );
+}
+
 async function runReview() {
   await checkEarlySearchInput();
   checks.earlySearch='暂停首次搜索脚本响应，先输入中文；恢复后保留输入、命中 Manus 文章、同步 q，刷新可复现';
+  await checkEarlySearchEscape();
+  checks.earlyEscape='从真实文章打开搜索，模块响应到达前按 Esc 返回原文章并将焦点归还搜索入口';
   if (process.argv.includes('--early-search-only')) {
     console.log(checks.earlySearch);
+    console.log(checks.earlyEscape);
     return;
   }
   for (let i=0; i<views.length; i++) {
