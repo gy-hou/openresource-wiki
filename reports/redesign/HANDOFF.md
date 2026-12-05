@@ -1,6 +1,6 @@
 # Open Resource Wiki 本地审阅交接
 
-本地预览地址为 **[Open Resource Wiki](http://127.0.0.1:4322/openresource-wiki/)**。独立工作树位于 `/Users/mac/Documents/GitHub/openresource-wiki-chapter-20261206`，分支为 `codex/chapter-redesign-20261206`。原工作树位于 `/Users/mac/Documents/GitHub/openresource-wiki`，开工时 main 干净，基线提交为 `fbfa41a`。本轮只做了本地构建和提交。线上仍使用原版 MkDocs。
+本地预览地址为 **[Open Resource Wiki](http://127.0.0.1:4322/openresource-wiki/)**。独立工作树位于 `/Users/mac/Documents/GitHub/openresource-wiki-chapter-20261206`，分支为 `codex/chapter-redesign-20261206`。原工作树位于 `/Users/mac/Documents/GitHub/openresource-wiki`，开工时 main 干净，基线提交为 `fbfa41a`。本文记录本地审阅时的环境和结果。正式发布与回退步骤见文末。
 
 ## 打开与重启
 
@@ -61,7 +61,7 @@ isDraft: true
 - 正文使用标准 Markdown，代码或完整提示词用围栏代码块。表格、脚注、数学公式、折叠区与图片均可用。输入站内根链接时省略 `/openresource-wiki`，构建时添加前缀。图片示例为 `![项目配图](/assets/images/projects/trendr.svg)`。旧稿中的 `<!--legacy:…-->` 保留了原书签，新稿通常无需写。
 - 正文链接会产生有方向的引用和反向链接。独立于正文的作者关联可写作 `related: [projects-trendr]`，其中值是目标条目的 `key`。标签负责主题筛选。代码示例里的 URL、外链、图片和栏目导航不会连接图谱节点。
 - `isDraft: true`、`visibility: private` 和 `visibility: unlisted` 均排除在公开页面及索引之外。准备发布后移除草稿标记，或设置 `isDraft: false`、`visibility: public`。项目可填有来源的 `status`、`cover`、`repo` 和 `demo`。原始导入的 `source` 和 `legacyLinks` 用于溯源与旧书签。
-- 新建文章、想法、项目或工具后，构建会重算列表、分类、标签、搜索和图谱。带发表日期的文章会进入 RSS 与 JSON Feed。只有当前线上 MkDocs 和独立的迁移工具会读旧 `docs/`、`overrides/`、`main.py`。切站前的旧稿增量在发布前做一次合并，之后直接编辑新集合。
+- 新建文章、想法、项目或工具后，构建会重算列表、分类、标签、搜索和图谱。带发表日期的文章会进入 RSS 与 JSON Feed。旧 MkDocs 文件和独立迁移工具保留用于溯源。后续写作直接编辑新集合。
 
 ## 实现决定与旧功能
 
@@ -75,4 +75,4 @@ isDraft: true
 
 ## 正式切换
 
-目前仅本地可审阅。正式发布需要审阅确认、同步旧稿增量、切换 Pages 来源以及提交新的工作流。回退可以恢复原 `gh-pages`。具体命令与完整工作流在 [发布与回退说明](DEPLOY_AND_ROLLBACK.md)。
+审阅通过后，正式版本由 GitHub Actions 从 `main` 构建。发布记录、验收方法和旧 `gh-pages` 回退点见[发布与回退说明](DEPLOY_AND_ROLLBACK.md)。

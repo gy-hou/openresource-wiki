@@ -1,99 +1,29 @@
-# 审阅后的发布与回退
+# 发布与回退
 
-## 当前线上基线
+读者从 [Open Resource Wiki](https://gy-hou.github.io/openresource-wiki/) 访问本站。GitHub Pages 使用 GitHub Actions，发布源为 `main` 上的 Astro 项目。部署版本、结论和构建日志可在[发布记录](https://github.com/gy-hou/openresource-wiki/actions/workflows/deploy.yml)中查看。
 
-2026-12-06（悉尼）只读核对 GitHub Pages API、最新构建和线上 sitemap。项目地址为 `https://gy-hou.github.io/openresource-wiki/`，构建类型为 `legacy`，发布来源为 `gh-pages` 分支根目录，状态为 `built`。当时的已部署产物提交为 `8a2acb64add6f3bacd751d8edadf08d4d51da8da`，Pages 构建时间为 2026-04-28 03:48:43 UTC。源仓库 `main` 为 `fbfa41a9158f5efcc1e8035ddcd7a28b9acf54f5`。当前工作流 `.github/workflows/deploy.yml` 在 main 推送时执行 `mkdocs build --strict`、`mkdocs gh-deploy --force`。这次本地交付保留旧配置与分支。
+## 正常发布
 
-## 切换前
+1. 按[贡献指南](../../CONTRIBUTING.md)编辑 Markdown。在 `web/` 运行 `pnpm install --frozen-lockfile && pnpm build && pnpm test && pnpm verify`。
+2. 审阅后合入 `main`。GitHub Actions 会用锁定的 Node 和 pnpm 版本重新安装、构建、测试并检查站内引用，然后上传 `web/dist/` 并部署到 `github-pages` 环境。[发布工作流](../../.github/workflows/deploy.yml)
+3. 需要重新部署当前 `main` 时，可以从仓库运行 `gh workflow run deploy.yml --ref main`。在发布记录中核对提交 SHA，等到 build 和 deploy 均成功，再检查公网。
 
-1. 审阅本地截图与页面，特别是原“想法”的拆分、旧项目状态和外部服务处理。取得正式发布授权。
-2. 重新读取线上基线与工作流。线上若已有更新，以最新版本建立单独保留记录。以下命令在独立工作树根目录运行。
-
-   ```bash
-   git fetch origin main gh-pages
-   git rev-parse origin/main origin/gh-pages
-   gh api repos/gy-hou/openresource-wiki/pages --jq '{build_type,source,status,html_url}'
-   gh api repos/gy-hou/openresource-wiki/pages/builds/latest --jq '{commit,status,updated_at}'
-   git diff --name-status fbfa41a origin/main -- docs main.py overrides mkdocs.yml .github/workflows
-   ```
-
-3. 若有新增或修改的旧稿，先在临时目录对新基线重做迁移，对比后并入 `web/src/content/wiki/`，处理两边都修改过的内容。复跑构建、测试、静态验证、浏览器验收并保留新的对照记录。迁移命令见 [迁移报告](MIGRATION.md)。
-4. 让发布候选包含网站代码及同一批工作流调整。现有 `gh-pages` 保留作回退来源，避免两套部署流程同时写入。可以先从审阅分支运行无部署权限的构建检查。
-
-## 授权后的 GitHub Actions 配置
-
-在待发布分支**替换** `.github/workflows/deploy.yml`。下列文本仅存于本报告。运行环境使用项目验证过的 Node、pnpm、静态产物和站点前缀。仓库 Pages 设置中的 **Build and deployment → Source** 切到 **GitHub Actions**，随后合入审阅通过的改动或手动运行新工作流。[Astro 官方部署说明](https://docs.astro.build/en/guides/deploy/github/)
-
-```yaml
-name: Publish Open Resource Wiki
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24.15.0'
-      - uses: actions/configure-pages@v6
-      - name: Install pnpm
-        run: npm install -g pnpm@12.22.0
-      - name: Build and verify
-        working-directory: web
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-          pnpm test
-          pnpm verify
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: web/dist
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publish artifact
-        id: deployment
-        uses: actions/deploy-pages@v5
-```
-
-同批更新贡献入口与 PR 检查的路径为 `web/**`，将新站的写作入口写入根 README/CONTRIBUTING。正式切换之后以新 Markdown 为唯一编辑位置。首轮上线验证应重新打开真实公开域名（含浏览器刷新），至少核对下表以及全部旧 URL 台账。
-
-| 线上路径（站点前缀后） | 验收 |
+| 公网路径（加上 `/openresource-wiki` 前缀） | 检查项 |
 | --- | --- |
-| `/`、`/projects/trendr/`、`/blog/claude-code-进阶使用技巧/` | 深层直接打开及尾斜杠可用，样式和 JS 同源加载 |
-| `/ideas/#_4`、`/tags/#tag:路线图` | 能定位旧书签 |
-| `/search/?q=知识库`、`/graph/` | 实际查询、筛选、打开一个真实详情 |
-| `/rss.xml`、`/feed_rss_created.xml`、`/sitemap.xml`、`/robots.txt` | 可读取，条目 URL 只有一个站点前缀 |
-| 未存在的深层地址 | 返回 HTTP 404，并能从错误页返回首页或搜索 |
-| `/assets/images/projects/trendr.svg` | 返回旧资源，正文可见图片 |
+| `/`、`/projects/trendr/`、`/blog/claude-code-进阶使用技巧/` | 直接打开或刷新深层页面，核对页面、图片和样式 |
+| `/ideas/#_4`、`/tags/#tag:路线图` | 从历史书签抵达相应内容 |
+| `/search/?q=知识库`、`/graph/` | 输入中文、筛选节点、从结果进入详情并返回 |
+| `/rss.xml`、`/feed_rss_created.xml`、`/sitemap.xml`、`/robots.txt` | 可读取，站内地址只有一个项目名前缀 |
+| 不存在的深层地址 | 返回 HTTP 404，且可以通过自定义错误页回到首页 |
+
+完整的历史 URL、资源及锚点见[迁移对照](route-map.json)。
 
 ## 回退
 
-**紧急恢复读者访问。** 将 Settings → Pages 的 Source 选回 **Deploy from a branch**，选择记录的 `gh-pages` 和 `/ (root)`。新工作流发布的是 Pages artifact，旧产物分支仍在。先确认分支 HEAD 与切换时记录的提交一致，再切回。检查 Pages 状态、旧首页、旧文章深层 URL 与 RSS。
+**回到上一个 Astro 版本。** 在修复分支用 `git revert` 撤销引起问题的提交，重新构建、审阅后合入 `main`。从 Actions 核对修复提交的部署结果，并复查受影响的公网地址。
 
-**恢复后续发布。** 另开修复分支，从切换前的源码提交取回旧工作流，通过审阅再合入：
+**紧急恢复切换前的 MkDocs 站。** 切换前的源码与产物分别为 `fbfa41a9158f5efcc1e8035ddcd7a28b9acf54f5` 和 `8a2acb64add6f3bacd751d8edadf08d4d51da8da`。新版的 Actions 只上传静态产物，旧产物保存在 `gh-pages` 分支。
 
-```bash
-git restore --source=fbfa41a9158f5efcc1e8035ddcd7a28b9acf54f5 -- .github/workflows/deploy.yml
-git diff -- .github/workflows/deploy.yml
-```
-
-若切换时记录的线上源码已经更新，用当时记录的提交替代以上 SHA。需要重新生成 MkDocs 站时，在匹配旧源码的干净工作树安装 `requirements.txt` 并先运行 `mkdocs build --strict`。旧工作流可在之后的授权发布动作中重建 `gh-pages`。保留改版分支及迁移后的 Markdown，便于修复后重新发布。
+1. 核对 `git ls-remote origin refs/heads/gh-pages` 的结果与上述产物 SHA 一致。暂停合入发布改动，等待正在执行的部署结束。
+2. 在仓库 **Settings → Pages → Build and deployment** 选择 **Deploy from a branch**，再选择 `gh-pages` 和 `/ (root)`，保存。
+3. 检查 Pages 部署状态、旧首页、文章深层 URL 和 RSS。需要回到新版时，先在本地验证修复，再将 Pages 来源切回 **GitHub Actions**，并从 `main` 手动运行发布工作流。
