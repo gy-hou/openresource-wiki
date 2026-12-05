@@ -1,0 +1,224 @@
+---
+import { url } from '../../lib/paths';
+import { dateString, labels, categoryFor, ordered, sections, type Entry, type Kind } from './content';
+import Glyph from './Glyph.astro';
+import Card from './Card.astro';
+import TagLinks from './TagLinks.astro';
+
+interface Props {
+  kind: Kind;
+  entry: Entry;
+  entries: Entry[];
+}
+const { kind, entry, entries } = Astro.props;
+const route = entry.data.route;
+const categorySlug = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+const categoryPath = route.match(/^\/blog\/category\/([^/]+)/)?.[1];
+const yearPath = route.match(/^\/blog\/archive\/(\d+)/)?.[1];
+const docs = ordered(entries, kind);
+const categoryDefault = categoryPath
+  ? Array.from(new Set(docs.map(categoryFor))).find(
+      (c) => categorySlug(c) === decodeURIComponent(categoryPath),
+    )
+  : undefined;
+const items = docs.filter(
+  (e) =>
+    (!categoryPath || categoryFor(e) === categoryDefault) &&
+    (!yearPath || dateString(e.data.pubDate).startsWith(yearPath)),
+);
+const categories = Array.from(new Set(items.map(categoryFor).filter(Boolean))).sort((a, b) =>
+  a.localeCompare(b, 'zh'),
+);
+const tags = Array.from(new Set(items.flatMap((e) => e.data.tags))).sort((a, b) => a.localeCompare(b, 'zh'));
+const intro = {
+  article: '研究、实践，以及一路上的思考。',
+  project: '把想法做出来，也把过程留下来。',
+  idea: '一些正在形成的问题，先认真记下来。',
+  tool: '我实际用过、整理过，愿意分享的工具与方法。',
+};
+const categoryLabel = kind === 'project' ? '项目状态' : kind === 'idea' ? '主题分类' : '分类';
+const years = new Map<string, Map<string, Entry[]>>();
+if (kind === 'article') {
+  for (const item of items) {
+    const date = dateString(item.data.pubDate);
+    const year = date.slice(0, 4);
+    const month = date.slice(5, 7);
+    if (!years.has(year)) years.set(year, new Map());
+    const months = years.get(year)!;
+    if (!months.has(month)) months.set(month, []);
+    months.get(month)!.push(item);
+  }
+}
+const links = entry.data.legacyLinks ?? [];
+const rowAttrs = (e: Entry) => ({
+  'data-item': '',
+  'data-category': categoryFor(e),
+  'data-tags': JSON.stringify(e.data.tags),
+  'data-text': [
+    e.data.title,
+    e.data.summary,
+    categoryFor(e),
+    dateString(e.data.pubDate),
+    ...e.data.tags,
+  ].join(' '),
+  id: links.find((link: { route: string; id: string }) => link.route === e.data.route)?.id,
+});
+---
+
+<section class="archive-view" data-filters>
+  <header class="view-page-head">
+    {kind === 'project' && <p class="view-kicker">我的项目</p>}
+    {kind === 'tool' && <p class="view-kicker">工具与工作流</p>}
+    <h1>
+      {categoryPath ? categoryDefault || entry.data.title : yearPath ? yearPath + ' 年文章' : labels[kind]}
+    </h1>
+    <p>{intro[kind]}</p>
+    {
+      (yearPath || categoryPath) && (
+        <a class="view-back-index" href={url(sections[kind])}>
+          ← 全部文章
+        </a>
+      )
+    }
+  </header>
+  <div class="archive-toolbar">
+    {
+      kind === 'tool' && (
+        <label class="archive-search wide-search">
+          <>
+            <Glyph name="search" />
+            <input
+              data-query
+              type="search"
+              aria-label="在工具库中查找"
+              placeholder="查找工具、提示词或工作流"
+            />
+          </>
+        </label>
+      )
+    }
+    {
+      categories.length > 1 && (
+        <div class="view-category-bar" role="group" aria-label={categoryLabel}>
+          <button type="button" data-category-choice="" aria-pressed="true">
+            全部
+          </button>
+          {categories.map((c) => (
+            <button type="button" data-category-choice={c} aria-pressed="false">
+              {c}
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <div class="archive-filters">
+      {
+        kind !== 'tool' && (
+          <label class="archive-search">
+            <>
+              <Glyph name="search" />
+              <input
+                type="search"
+                data-query
+                aria-label={'在' + labels[kind] + '中查找'}
+                placeholder={'在' + labels[kind] + '中查找'}
+              />
+            </>
+          </label>
+        )
+      }
+      {
+        tags.length > 0 && (
+          <label class="archive-select">
+            <>
+              <span>主题</span>
+              <select data-tag aria-label="按主题筛选">
+                <option value="">全部主题</option>
+                {tags.map((t) => (
+                  <option>{t}</option>
+                ))}
+              </select>
+            </>
+          </label>
+        )
+      }
+      <span
+        class="archive-count"
+        role="status"
+        data-count
+        data-unit={kind === 'article' ? '篇' : kind === 'project' ? '个' : '条'}
+        >{items.length} {kind === 'article' ? '篇' : kind === 'project' ? '个' : '条'}</span
+      >
+      <button class="text-button" type="button" data-clear hidden>清除筛选</button>
+    </div>
+  </div>
+  {
+    kind === 'article' ? (
+      <div class="timeline">
+        {[...years].map(([year, months]) => (
+          <section data-group>
+            <h2 class="timeline-year">{year || '未注明日期'}</h2>
+            {[...months].map(([month, rows]) => (
+              <section data-group class="timeline-group">
+                {month && <h3 class="timeline-month">{Number(month) + ' 月'}</h3>}
+                {rows.map((e) => (
+                  <article {...rowAttrs(e)} class="timeline-row">
+                    <time datetime={dateString(e.data.pubDate)}>
+                      {dateString(e.data.pubDate).slice(5).replace('-', '.')}
+                    </time>
+                    <div>
+                      <h4>
+                        <a href={url(e.data.route)}>{e.data.title}</a>
+                      </h4>
+                      <p>{e.data.summary}</p>
+                      {e.data.category && <span class="view-category-label">{e.data.category}</span>}
+                    </div>
+                  </article>
+                ))}
+              </section>
+            ))}
+          </section>
+        ))}
+      </div>
+    ) : kind === 'idea' ? (
+      <div class="idea-rows">
+        {items.map((e) => (
+          <article {...rowAttrs(e)} class="idea-row">
+            <p class="view-meta">
+              {e.data.category}
+              {e.data.pubDate && (
+                <time datetime={dateString(e.data.pubDate)}>{dateString(e.data.pubDate)}</time>
+              )}
+            </p>
+            <h2>
+              <a href={url(e.data.route)}>{e.data.title}</a>
+            </h2>
+            <p>{e.data.summary}</p>
+            <div class="idea-foot">
+              <TagLinks tags={e.data.tags.filter((t) => t !== e.data.category).slice(0, 2)} />
+              <a href={url(e.data.route)}>
+                展开这条想法 <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="browse-cards">
+        {items.map((e) => (
+          <div {...rowAttrs(e)}>
+            <Card entry={e} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+  <div class="archive-empty" data-empty hidden={items.length > 0}>
+    <h2>没有符合条件的{labels[kind]}</h2><p>可以更换关键词或主题。</p>
+  </div>
+  <slot />
+</section>
+<script>
+  import { bindArchive } from './filters';
+  document.querySelectorAll<HTMLElement>('[data-filters]').forEach(bindArchive);
+</script>

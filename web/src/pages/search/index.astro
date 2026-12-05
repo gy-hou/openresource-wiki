@@ -1,0 +1,21 @@
+---
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import SearchPage from '../../components/explore/SearchPage.astro';
+import {getWiki} from '../../lib/wiki';
+import {typeLabels} from '../../lib/network-model';
+const {documents} = await getWiki();
+---
+<WikiLayout title="搜索"><SearchPage />
+  <section slot="rail" class="rail-block search-scope">
+    <h2>按类型筛选</h2>
+    {Object.entries(typeLabels).map(([type,label])=><button type="button" data-search-kind={type} aria-pressed="false">
+      <span>{label}</span><span>{documents.filter(d=>d.type===type).length}</span>
+    </button>)}
+    <p>搜索标题、主题与正文。</p>
+  </section>
+</WikiLayout>
+<style>
+  .search-scope button{width:100%;border:0;background:transparent;min-height:34px;display:flex;justify-content:space-between;color:var(--muted);padding:4px 8px;border-radius:3px;text-align:left;font-size:14px}
+  .search-scope button[aria-pressed=true],.search-scope button:hover{background:var(--tint);color:var(--blue)}
+  .search-scope p{font-size:13px;color:var(--muted);margin-top:14px}
+</style>

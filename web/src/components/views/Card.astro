@@ -1,0 +1,61 @@
+---
+import type { Entry } from './content';
+import { url } from '../../lib/paths';
+import Glyph from './Glyph.astro';
+import ProjectArt from './ProjectArt.astro';
+interface Props {
+  entry: Entry;
+  compact?: boolean;
+}
+const { entry, compact = false } = Astro.props;
+const d = entry.data;
+const kind = d.type;
+const icon = d.route.startsWith('/skills/')
+  ? 'layers'
+  : d.route.startsWith('/prompts/')
+    ? 'file'
+    : d.route.includes('/dev-tools/')
+      ? 'code'
+      : d.route.includes('/ai-platforms/')
+        ? 'platform'
+        : 'workflow';
+---
+
+<article class:list={['view-card', compact && 'view-card-small', kind === 'tool' && 'tool-card']}>
+  {
+    kind === 'project' && (
+      <a aria-hidden="true" tabindex="-1" class="view-card-image" href={url(d.route)}>
+        <ProjectArt route={d.route} />
+      </a>
+    )
+  }
+  <div class="view-card-text">
+    {
+      kind === 'tool' && (
+        <span class="tool-icon">
+          <Glyph name={icon} />
+        </span>
+      )
+    }
+    <div>
+      {kind === 'tool' && <span class="card-class">{d.category}</span>}
+      <h3><a href={url(d.route)}>{d.title}</a></h3>
+      <p>{d.summary}</p>
+    </div>
+  </div>
+  {
+    !compact && (
+      <div class="view-card-foot">
+        {kind === 'project' && d.status && <span class="card-status">{d.status}</span>}
+        <a href={url(d.route)}>
+          {kind === 'project' ? '项目详情' : '查看用法'} <Glyph name="arrow" />
+        </a>
+        {kind === 'project' && d.repo && (
+          <a href={d.repo}>
+            源码 <Glyph name="arrow" />
+          </a>
+        )}
+      </div>
+    )
+  }
+</article>

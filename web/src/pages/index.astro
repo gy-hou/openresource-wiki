@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { getWiki } from '../lib/wiki';
+import { url } from '../lib/paths';
+import { dateString, ordered } from '../components/views/content';
+import TagLinks from '../components/views/TagLinks.astro';
+import Card from '../components/views/Card.astro';
+import Glyph from '../components/views/Glyph.astro';
+import '../styles/views.css';
+
+const { entries } = await getWiki();
+const articles = ordered(entries, 'article').slice(0, 3);
+const projects = ordered(entries, 'project');
+const ideas = ordered(entries, 'idea').slice(0, 3);
+const home = entries.find((e) => e.data.route === '/');
+const Content = home ? (await render(home)).Content : undefined;
+---
+
+<WikiLayout title="首页" section="home">
+  <header class="home-intro">
+    <p class="view-kicker">我的中文博客</p>
+    <h1>做过的项目，<br />想过的问题。</h1>
+    <p class="home-lead">记录研究、实践和灵感，<br />把有用的经验留在这里。</p>
+  </header>
+  <a href={url('/graph/')} class="mobile-network">
+    <Glyph name="network" /><strong>知识网络</strong><span>查看 <Glyph name="arrow" /></span>
+  </a>
+  {
+    articles.length > 0 && (
+      <section class="home-section">
+        <div class="view-section-heading">
+          <>
+            <h2 id="最近更新">
+              <span id="_3" />
+              最近写下
+            </h2>
+            <a href={url('/blog/')}>
+              全部文章 <Glyph name="arrow" />
+            </a>
+          </>
+        </div>
+        <div>
+          {articles.map(({ data: d }) => (
+            <article class="home-note">
+              <div class="view-meta">
+                {d.category && (
+                  <a href={url('/blog/') + '?category=' + encodeURIComponent(d.category)}>{d.category}</a>
+                )}
+                {d.pubDate && (
+                  <time datetime={dateString(d.pubDate)}>{dateString(d.pubDate).replaceAll('-', '.')}</time>
+                )}
+              </div>
+              <h3>
+                <a href={url(d.route)}>{d.title}</a>
+              </h3>
+              <p>{d.summary}</p>
+              <TagLinks tags={d.tags.slice(0, 2)} />
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+  {
+    projects.length > 0 && (
+      <section class="home-section">
+        <div class="view-section-heading">
+          <>
+            <h2>项目记录</h2>
+            <a href={url('/projects/')}>
+              查看项目 <Glyph name="arrow" />
+            </a>
+          </>
+        </div>
+        <div class="compact-cards">
+          {projects.slice(0, 2).map((entry) => (
+            <Card entry={entry} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+  {
+    ideas.length > 0 && (
+      <section class="home-section mobile-ideas">
+        <div class="view-section-heading">
+          <>
+            <h2>想法手记</h2>
+            <a href={url('/ideas/')}>
+              全部想法 <Glyph name="arrow" />
+            </a>
+          </>
+        </div>
+        <ul class="view-text-links">
+          {ideas.map(({ data: d }) => (
+            <li>
+              <a href={url(d.route)}>{d.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    Content && (
+      <div class="view-prose home-supplement">
+        <Content />
+      </div>
+    )
+  }
+  <Fragment slot="rail">
+    {
+      ideas.length > 0 && (
+        <section class="view-rail-box">
+          <>
+            <h2>想法手记</h2>
+            <ul>
+              {ideas.map(({ data: d }) => (
+                <li>
+                  <a href={url(d.route)}>{d.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        </section>
+      )
+    }
+    <section class="view-rail-box">
+      <h2>关于这个博客</h2><p>记录我做过的项目、正在思考的问题，以及值得分享的工具和经验。</p><a
+        class="view-rail-more"
+        href={url('/about/')}>关于我 <Glyph name="arrow" /></a>
+    </section>
+  </Fragment>
+</WikiLayout>

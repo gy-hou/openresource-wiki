@@ -1,0 +1,151 @@
+{
+  "base": "http://127.0.0.1:4322/openresource-wiki/",
+  "browser": "158.0.8127.108",
+  "screenshots": [
+    {
+      "file": "01_home_desktop.png",
+      "label": "首页",
+      "url": "http://127.0.0.1:4322/openresource-wiki/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "02_article_desktop.png",
+      "label": "文章详情",
+      "url": "http://127.0.0.1:4322/openresource-wiki/blog/karpathy-knowledge-base/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "03_articles_archive.png",
+      "label": "文章归档",
+      "url": "http://127.0.0.1:4322/openresource-wiki/blog/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "04_projects_index.png",
+      "label": "项目列表",
+      "url": "http://127.0.0.1:4322/openresource-wiki/projects/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "05_project_detail.png",
+      "label": "项目详情",
+      "url": "http://127.0.0.1:4322/openresource-wiki/projects/openresource-wiki/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "06_ideas_index.png",
+      "label": "想法列表",
+      "url": "http://127.0.0.1:4322/openresource-wiki/ideas/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "07_idea_detail.png",
+      "label": "想法详情",
+      "url": "http://127.0.0.1:4322/openresource-wiki/ideas/llm-knowledge-base/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "08_toolbox_index.png",
+      "label": "工具库",
+      "url": "http://127.0.0.1:4322/openresource-wiki/toolbox/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "09_tool_detail.png",
+      "label": "工具详情",
+      "url": "http://127.0.0.1:4322/openresource-wiki/prompts/research/paper-reader/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "10_knowledge_graph.png",
+      "label": "全局知识网络",
+      "url": "http://127.0.0.1:4322/openresource-wiki/graph/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "11_about.png",
+      "label": "关于",
+      "url": "http://127.0.0.1:4322/openresource-wiki/about/",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "12_search.png",
+      "label": "搜索“智能体”",
+      "url": "http://127.0.0.1:4322/openresource-wiki/search/?q=%E6%99%BA%E8%83%BD%E4%BD%93",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "file": "13_mobile_home.png",
+      "label": "手机首页",
+      "url": "http://127.0.0.1:4322/openresource-wiki/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "14_mobile_article.png",
+      "label": "手机文章",
+      "url": "http://127.0.0.1:4322/openresource-wiki/blog/karpathy-knowledge-base/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "checks": {
+    "width_360": 67,
+    "width_390": 67,
+    "width_1024": 67,
+    "width_1440": 67,
+    "search": "中文输入、高亮、类型、刷新保留、上下方向键/确认、返回、空结果、清除、Esc、焦点归还",
+    "archive": "分类、空状态、清除与浏览器后退",
+    "clipboard": "提示词完整字符及分享链接与剪贴板逐字相等",
+    "graph": "本文焦点、缩放、实际拖动、类型/主题/关键词组合、空状态、计数/列表一致、键盘打开节点与返回来源",
+    "mobile": "菜单开关/焦点、折叠目录、锚点无遮挡、深层刷新、按需打开图谱",
+    "codeScroll": [
+      322,
+      1148,
+      65
+    ],
+    "noScript": "手机静态栏目导航、完整正文和全图文字列表可用",
+    "staticHosting": "目录重定向保留查询参数，缺页返回自定义 404 正文",
+    "browserErrors": 0
+  }
+}

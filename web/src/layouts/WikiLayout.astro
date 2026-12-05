@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { SITE_CONFIG, navigation } from '../config/site';
+import { LOCALE } from '../config/ui';
+import { url } from '../lib/paths';
+import { buildChapters } from '../lib/toc';
+import { getWiki } from '../lib/wiki';
+import Glyph from '../components/layout/Glyph.astro';
+import LocalGraph from '../components/explore/LocalGraph.astro';
+import TocList from '../components/layout/TocList.astro';
+import Discussion from '../components/layout/Discussion.astro';
+import '../styles/wiki.css';
+interface Props {
+  title: string; description?: string; section?: string; wide?: boolean;
+  entry?: CollectionEntry<'wiki'>; headings?: MarkdownHeading[]; canonicalPath?: string;
+}
+const {title,description=SITE_CONFIG.description,section='',wide=false,entry,headings=[],canonicalPath} = Astro.props;
+const canonical = new URL(canonicalPath ? url(canonicalPath) : Astro.url.pathname, SITE_CONFIG.url);
+const { entries } = await getWiki();
+const articles = entries.filter(e => e.data.type === 'article');
+function frequent(items: string[], limit: number) {
+  const counts = new Map<string,number>();
+  for(const s of items) counts.set(s, (counts.get(s) ?? 0)+1);
+  return [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],'zh-CN')).slice(0,limit).map(pair=>pair[0]);
+}
+const categories = frequent(articles.flatMap(e=>e.data.category ? [e.data.category] : []), 8);
+const themes = frequent(entries.filter(e=>e.data.type!=='page').flatMap(e=>e.data.tags),7);
+const chapters = buildChapters(headings);
+const detail = entry && entry.data.type !== 'page';
+const graphUrl = detail ? '/graph/?focus='+encodeURIComponent(entry.data.key) : '/graph/';
+const withDiscussion = entry?.data.type === 'article' || /^\/(projects|prompts)\//.test(canonical.pathname.slice(url('/').length - 1));
+const pageTitle = section==='home' ? SITE_CONFIG.title+' · Gary Hou 的中文博客' : title+' · '+SITE_CONFIG.title;
+const socialImg = entry?.data.cover || '/social-card.png';
+---
+<!doctype html>
+<html lang={LOCALE.html}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{pageTitle}</title><meta name="description" content={description || SITE_CONFIG.description} />
+  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+  <link rel="canonical" href={canonical.href} /><link rel="alternate" type="application/rss+xml" title="Open Resource Wiki 文章订阅" href={url('/rss.xml')} />
+  {entry?.data.type==='article' && entry.data.pubDate && <meta property="article:published_time" content={entry.data.pubDate.toISOString()} />}
+  {entry?.data.updatedDate && <meta property="article:modified_time" content={entry.data.updatedDate.toISOString()} />}
+  <meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content={SITE_CONFIG.title} />
+  <meta property="og:type" content={entry?.data.type==='article'?'article':'website'} /><meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description || SITE_CONFIG.description} /><meta property="og:url" content={canonical.href} />
+  <meta property="og:image" content={new URL(url(socialImg), SITE_CONFIG.url).href} />
+</head>
+<body>
+<a href="#main" class="skip-link">跳至正文</a>
+<header class="masthead"><div class="mast-inner">
+  <a class="wordmark" href={url('/')}><Glyph name="book" size={31} /><b>Open Resource Wiki</b></a>
+  <nav class="top-nav" aria-label="主导航">{navigation.map(([key,label,path])=><a href={url(path)} aria-current={section===key?'page':undefined}>{label}</a>)}</nav>
+  <div class="mast-actions"><a href={url('/search/')} data-search-shortcut class="quick-search" aria-label="搜索内容"><Glyph name="search" size={18}/><span>搜索内容</span><kbd>⌘ K</kbd></a>
+    <a class="mast-rss" href={url('/rss.xml')} aria-label="订阅 RSS" title="订阅 RSS"><Glyph name="rss" size={19}/></a>
+    <button class="menu-toggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-navigation"><Glyph name="menu"/></button>
+  </div>
+</div>
+<nav id="mobile-navigation" class="mobile-nav" hidden aria-label="移动导航">{navigation.map(([key,label,path])=><a href={url(path)} aria-current={section===key?'page':undefined}>{label}</a>)}<a href={url(graphUrl)}>{detail ? '本文知识网络' : '知识网络'}</a><a href={url('/tags/')}>主题标签</a></nav>
+<noscript><nav class="plain-navigation" aria-label="栏目导航">{navigation.map(([,label,path])=><a href={url(path)}>{label}</a>)}</nav></noscript>
+</header>
+<div class:list={['wiki-grid',{wide}]}><aside class="left-rail" aria-label="作者与分类"><div class="left-inner">
+  <a class="author" href={url('/about/')}><span class="monogram" aria-hidden="true">G</span><strong>Gary Hou</strong></a>
+  <p class="byline">写代码，做研究，记录过程。</p>
+  <section class="rail-block"><h2>内容分类</h2><nav aria-label="文章分类">{categories.map(t=><a href={url('/blog/?category='+encodeURIComponent(t))}>{t}</a>)}</nav></section>
+  <section class="rail-block"><h2><a href={url('/tags/')}>主题标签</a></h2><div class="rail-chips">{themes.map(t=><a href={url('/tags/?tag='+encodeURIComponent(t))}>{t}</a>)}</div></section>
+  <div class="rail-sign"><a href={url('/about/')}>关于这里 <span aria-hidden="true">↗</span></a><p>持续记录，慢慢连接。</p></div>
+</div></aside>
+<main id="main" tabindex="-1" class="wiki-main">
+  {chapters.length>0 && <details class="mobile-toc"><summary><b>本文目录</b><span data-current-chapter>{chapters[0].text}</span><Glyph name="chevron" size={16}/></summary><TocList chapters={chapters}/></details>}
+  <slot />
+  {detail && <a href={url(graphUrl)} class="mobile-graph"><Glyph name="graph"/><strong>知识网络</strong><span>查看本文关联 ↗</span></a>}
+  {withDiscussion && <Discussion/>}
+</main>
+{!wide && <aside class="right-rail" aria-label="探索与阅读辅助"><div class="right-inner">
+  <LocalGraph entry={detail ? entry : undefined}/>
+  {chapters.length>0 && <section class="rail-block toc-desktop"><h2>本文目录</h2><TocList chapters={chapters}/></section>}
+  <slot name="rail"/>
+</div></aside>}
+</div>
+<footer class="site-foot"><span>© Gary Hou · Open Resource Wiki</span><nav aria-label="页脚"><a href={url('/rss.xml')}>RSS 订阅</a><a href="https://github.com/gy-hou/openresource-wiki">GitHub</a><a href="https://github.com/gy-hou/openresource-wiki/issues">反馈</a><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></nav></footer>
+<script src="../scripts/shell.ts"></script>
+</body></html>

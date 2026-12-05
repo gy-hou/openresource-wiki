@@ -1,0 +1,209 @@
+---
+import { render } from 'astro:content';
+import { getWiki } from '../lib/wiki';
+import { connections } from '../lib/network-model';
+import { url } from '../lib/paths';
+import WikiLayout from '../layouts/WikiLayout.astro';
+import {
+  sections,
+  kindForRoute,
+  labels,
+  type Kind,
+  type Entry,
+  dateString,
+} from '../components/views/content';
+import Reader from '../components/views/Reader.astro';
+import Archive from '../components/views/Archive.astro';
+import Topics from '../components/views/Topics.astro';
+import '../styles/views.css';
+export async function getStaticPaths() {
+  const { entries } = await getWiki();
+  return entries
+    .filter((e) => !['/', '/404/', '/graph/', '/search/'].includes(e.data.route))
+    .map((entry) => ({
+      params: { path: entry.data.route.slice(1, -1) },
+      props: { entry },
+    }));
+}
+const { entry } = Astro.props as { entry: Entry };
+const { entries, nodes, edges } = await getWiki();
+const backlinks = connections(entry.data.key, edges).inbound;
+const citedBy = nodes.filter((n) => backlinks.has(n.key));
+const { Content, headings } = await render(entry);
+const route = entry.data.route;
+const section = kindForRoute(route);
+const listKind = (Object.entries(sections).find(([, p]) => p === route)?.[0] ??
+  (/^\/blog\/(category|archive)\//.test(route) ? 'article' : undefined)) as Kind | undefined;
+const topics = route === '/tags/';
+const isReader = !listKind && !topics;
+const about = route === '/about/';
+const projectIds = new Set(nodes.filter(n=>n.type==='project').map(n=>n.key));
+const projectCitations = new Set(edges.filter(e=>e.kind==='citation' && projectIds.has(e.source)).map(e=>e.target));
+const projectArticles = nodes.filter(n=>n.type==='article' && projectCitations.has(n.key));
+const articles = entries.filter((e) => e.data.type === 'article');
+const years = [...new Set(articles.map((e) => dateString(e.data.pubDate).slice(0, 4)).filter(Boolean))]
+  .sort()
+  .reverse();
+const categoryPages = entries.filter((e) => e.data.route.startsWith('/blog/category/'));
+const toolSections = entries.filter((e) =>
+  ['/prompts/', '/skills/', '/toolbox/ai-platforms/', '/toolbox/dev-tools/', '/toolbox/workflows/'].includes(
+    e.data.route,
+  ),
+);
+---
+
+<WikiLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  section={section}
+  canonicalPath={route}
+  entry={isReader && entry.data.type !== 'page' ? entry : undefined}
+  headings={isReader ? headings : []}
+>
+  {
+    listKind ? (
+      <Archive entry={entry} entries={entries} kind={listKind}>
+        {entry.body?.trim() && (
+          <details class="supplement-details">
+            <summary>{listKind === 'idea' ? '按原栏目章节浏览' : '栏目导览'}</summary>
+            <div class="view-prose">
+              <Content />
+            </div>
+          </details>
+        )}
+      </Archive>
+    ) : topics ? (
+      <Topics entry={entry} entries={entries}>
+        <div class="view-prose archive-supplement">
+          <Content />
+        </div>
+      </Topics>
+    ) : (
+      <Reader entry={entry}>
+        <Content />
+      </Reader>
+    )
+  }
+  <Fragment slot="rail">
+    {
+      isReader && citedBy.length > 0 && (
+        <section class="view-rail-box">
+          <h2>引用本文的笔记</h2>
+          <ul>
+            {citedBy.slice(0, 3).map((n) => (
+              <li>
+                <a href={url(n.route)}>{n.title}</a>
+              </li>
+            ))}
+          </ul>
+          {citedBy.length > 3 && <a href="#content-links">全部 {citedBy.length} 条引用</a>}
+        </section>
+      )
+    }
+    {
+      listKind === 'article' && (
+        <>
+          <section class="view-rail-box">
+            <>
+              <h2>按年份浏览</h2>
+              <ul>
+                {years.map((y) => (
+                  <li>
+                    <a
+                      href={url(
+                        entries.find((e) => e.data.route === '/blog/archive/' + y + '/')?.data.route ||
+                          '/blog/?q=' + y,
+                      )}
+                    >
+                      {y}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </section>
+          <section class="view-rail-box">
+            <>
+              <h2>文章分类</h2>
+              <ul>
+                {categoryPages.map((e) => (
+                  <li>
+                    <a href={url(e.data.route)}>{e.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </section>
+        </>
+      )
+    }
+    {listKind==='project' && projectArticles.length>0 && <section class="view-rail-box">
+      <h2>项目引用的文章</h2>
+      <ul>{projectArticles.map(n=><li><a href={url(n.route)}>{n.title}</a></li>)}</ul>
+    </section>}
+    {
+      listKind === 'tool' && (
+        <section class="view-rail-box">
+          <>
+            <h2>按用途浏览</h2>
+            <ul>
+              {toolSections.map((e) => (
+                <li>
+                  <a href={url(e.data.route)}>{e.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        </section>
+      )
+    }
+    {
+      listKind === 'idea' && (
+        <section class="view-rail-box">
+          <>
+            <h2>关于这些想法</h2>
+            <p>{entry.data.summary}</p>
+          </>
+        </section>
+      )
+    }
+    {
+      about && (
+        <section class="view-rail-box">
+          <>
+            <h2>从这里开始</h2>
+            <ul>
+              {(['article', 'project', 'tool'] as const).map((k) => (
+                <li>
+                  <a href={url(sections[k])}>{labels[k]}</a>
+                </li>
+              ))}
+              <li>
+                <a href={url('/about/roadmap/')}>路线图</a>
+              </li>
+            </ul>
+          </>
+        </section>
+      )
+    }
+  </Fragment>
+</WikiLayout>
+<script>
+  function openReferencedSection() {
+    if (!location.hash) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const el = document.getElementById(id);
+    const enclosing = el?.closest<HTMLDetailsElement>('.supplement-details');
+    if (enclosing && !enclosing.open) {
+      enclosing.open = true;
+      el?.scrollIntoView();
+    }
+  }
+  openReferencedSection();
+  window.addEventListener('hashchange', openReferencedSection);
+</script>

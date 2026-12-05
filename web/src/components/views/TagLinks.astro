@@ -1,0 +1,14 @@
+---
+import { tagHref } from './content';
+const { tags = [] } = Astro.props as { tags?: string[] };
+---
+
+{
+  tags.length > 0 && (
+    <div class="view-tags">
+      {tags.map((t) => (
+        <a href={tagHref(t)}>{t}</a>
+      ))}
+    </div>
+  )
+}

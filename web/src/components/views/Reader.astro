@@ -1,0 +1,150 @@
+---
+import type { Entry, Kind } from './content';
+import { kindForRoute, dateString, sections, labels } from './content';
+import { getWordCount, getReadingTime } from '../../lib/utils/readingTime';
+import { url } from '../../lib/paths';
+import TagLinks from './TagLinks.astro';
+import Glyph from './Glyph.astro';
+import Relations from '../explore/Relations.astro';
+const { entry } = Astro.props as { entry: Entry };
+const d = entry.data,
+  kind = d.type;
+const section = kind === 'page' ? kindForRoute(d.route) : kind;
+const isDetail = kind !== 'page';
+const parentHref = section && section in sections ? sections[section as Kind] : undefined;
+const parentLabel = section && section in labels ? labels[section as Kind] : '';
+const about = d.route === '/about/';
+---
+
+<article class:list={['reader-view', 'reader-' + kind]}>
+  <header class="reader-head">
+    {
+      parentHref ? (
+        <nav aria-label="当前位置" class="view-crumb">
+          <>
+            <a href={url(parentHref)}>{parentLabel}</a>
+            <span aria-hidden="true">›</span>
+            <span>{d.category || (isDetail ? '详情' : d.title)}</span>
+          </>
+        </nav>
+      ) : (
+        about && <p class="view-kicker">我的中文博客</p>
+      )
+    }
+    <h1>{d.title}</h1>
+    {
+      kind === 'article' ? (
+        <p class="reader-meta">
+          <span>{d.author || 'Gary Hou'}</span>
+          {d.pubDate && (
+            <time datetime={dateString(d.pubDate)}>
+              {dateString(d.pubDate).replace(
+                /^(\d+)-(\d+)-(\d+)$/,
+                (_, y, m, day) => y + '年' + Number(m) + '月' + Number(day) + '日',
+              )}
+            </time>
+          )}
+          <span>阅读约 {getReadingTime(getWordCount(entry.body || ''))} 分钟</span>
+        </p>
+      ) : (
+        isDetail && <p class="reader-description">{d.summary}</p>
+      )
+    }
+    {
+      kind !== 'article' && (d.pubDate || d.updatedDate || d.status) && (
+        <p class="reader-meta">
+          {d.status && <span>{d.status}</span>}
+          {d.pubDate && <time datetime={dateString(d.pubDate)}>记录于 {dateString(d.pubDate)}</time>}
+          {d.updatedDate && (
+            <time datetime={dateString(d.updatedDate)}>更新于 {dateString(d.updatedDate)}</time>
+          )}
+        </p>
+      )
+    }
+    <TagLinks tags={d.tags} />
+    {
+      kind === 'project' && (d.demo || d.repo) && (
+        <div class="reader-actions">
+          {d.demo && (
+            <a href={url(d.demo)}>
+              查看网站 <Glyph name="arrow" />
+            </a>
+          )}
+          {d.repo && (
+            <a href={url(d.repo)}>
+              查看源码 <Glyph name="arrow" />
+            </a>
+          )}
+        </div>
+      )
+    }
+  </header>
+  <div class="view-prose reading-body" data-copy-blocks><slot /></div>
+  {
+    isDetail && (
+      <>
+        <>
+          <div class="reader-share">
+            <>
+              <button type="button" data-copy-page>
+                <Glyph name="link" />
+                复制本文链接
+              </button>
+              <span role="status" data-share-status />
+            </>
+          </div>
+          <div id="content-links">
+            <Relations entry={entry} />
+          </div>
+        </>
+      </>
+    )
+  }
+</article>
+<script>
+  async function copyText(text: string) {
+    await navigator.clipboard.writeText(text);
+  }
+  for (const pre of document.querySelectorAll<HTMLPreElement>('[data-copy-blocks] pre')) {
+    const code = pre.querySelector('code') || pre;
+    const shell = document.createElement('div');
+    shell.className = 'reader-code';
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    const label = document.createElement('span');
+    label.textContent =
+      pre.dataset.language ||
+      Array.from(code.classList)
+        .find((c) => c.startsWith('language-'))
+        ?.slice(9) ||
+      '代码';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '复制';
+    button.setAttribute('aria-label', '复制这段内容');
+    const feedback = document.createElement('span');
+    feedback.className = 'copy-feedback';
+    feedback.setAttribute('role', 'status');
+    bar.append(label, feedback, button);
+    pre.before(shell);
+    shell.append(bar, pre);
+    button.addEventListener('click', async () => {
+      try {
+        await copyText(code.textContent || '');
+        feedback.textContent = '已复制';
+      } catch {
+        feedback.textContent = '请选中内容复制';
+      }
+    });
+  }
+  const share = document.querySelector<HTMLButtonElement>('[data-copy-page]');
+  share?.addEventListener('click', async () => {
+    const status = document.querySelector<HTMLElement>('[data-share-status]')!;
+    try {
+      await copyText(location.href);
+      status.textContent = '已复制链接';
+    } catch {
+      status.textContent = '请复制浏览器地址栏中的链接';
+    }
+  });
+</script>

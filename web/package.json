@@ -1,0 +1,41 @@
+{
+  "name": "open-resource-wiki",
+  "type": "module",
+  "version": "1.0.2",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "packageManager": "pnpm@12.22.0",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build --force",
+    "preview": "python3 scripts/preview-pages.py",
+    "astro": "astro",
+    "test": "vitest run",
+    "preview:astro": "astro preview",
+    "verify": "python3 scripts/verify-output.py",
+    "review:browser": "node scripts/review-browser.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/rss": "^4.0.19",
+    "astro": "^7.4.13",
+    "hast-util-from-html": "2.1.0",
+    "mdast-util-from-markdown": "2.1.0",
+    "rehype-mathjax": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.5.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "prettier": "^3.5.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "vitest": "^2.1.9"
+  },
+  "private": true
+}

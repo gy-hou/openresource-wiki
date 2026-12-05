@@ -1,0 +1,75 @@
+---
+import { getWiki, type WikiEntry } from '../../lib/wiki';
+import { localView, networkOverview } from '../../lib/network-layout';
+import { url } from '../../lib/paths';
+interface Props { entry?: WikiEntry }
+const { entry } = Astro.props;
+const graph = await getWiki();
+const focus = graph.nodes.some(n => n.key === entry?.data.key) ? entry?.data.key : undefined;
+const local = localView(graph, focus);
+const overview = focus ? undefined : networkOverview(graph);
+const nodes = overview ? overview.groups.flat() : local.nodes;
+const edges = overview?.edges ?? local.edges;
+const accented = new Set(overview ? overview.groups.map(group => group[0].key) : [focus]);
+const href = url('/graph/') + (focus ? '?focus=' + encodeURIComponent(focus) : '');
+const isolated = !!focus && !edges.length;
+function lines(title: string, limit: number) {
+  const out: string[] = ['', '']; let line = 0, units = 0;
+  for (const char of title) {
+    const weight = char.charCodeAt(0) < 128 ? .55 : 1;
+    if (units + weight > limit) {
+      if (line===1) {out[1]=out[1].trimEnd()+'…';break;}
+      line=1;units=0;
+    }
+    out[line]+=char; units+=weight;
+  }
+  return out.map(s=>s.trim()).filter(Boolean);
+}
+const positions = isolated ? [[138,40]] : nodes.length === 2 ? [[70,109],[198,57]] : [[138,90],[48,54],[204,33],[233,116],[151,162],[47,140],[86,24]];
+const clusters = [
+  [[62,53],[26,91],[112,23]],
+  [[205,76],[168,35],[248,114]],
+  [[114,147],[69,119],[168,169]]
+];
+const overviewPoints = overview?.groups.flatMap((group, i) => group.map((_, j) => clusters[i][j]));
+const points = new Map(nodes.map((n, i) => {
+  const [x,y] = (overviewPoints ?? positions)[i]; return [n.key,{x,y}];
+}));
+---
+<section class="network-preview" aria-label="知识网络">
+  <div class="network-heading"><h2>知识网络</h2><a href={href} aria-label="展开知识网络" title="展开知识网络">↗</a></div>
+  {nodes.length > 0 && <svg viewBox={isolated ? "0 0 276 116" : "0 0 276 200"} role="group" aria-label={focus ? '本文与直接关联的内容' : '知识网络中的一组真实引用'}>
+    {edges.map(edge => <line x1={points.get(edge.source)!.x} y1={points.get(edge.source)!.y}
+      x2={points.get(edge.target)!.x} y2={points.get(edge.target)!.y} stroke-dasharray={edge.kind === 'related' ? '4 4' : undefined} />)}
+    {nodes.map((n, i) => {
+      const p = points.get(n.key)!;
+      const label = focus && i===0 && !isolated ? ['本文'] : lines(n.title, isolated ? 15 : 7.3);
+      const drawLabel = focus || accented.has(n.key);
+      return <a href={url(n.route)}><title>{n.title}</title>
+        {i === 0 && focus && <circle class="ring" cx={p.x} cy={p.y} r="12" />}
+        <circle class:list={[accented.has(n.key) ? 'focus-dot' : 'link-dot']} cx={p.x} cy={p.y} r={accented.has(n.key) ? 6.5 : 4.3}/>
+        {drawLabel && <text x={p.x} y={p.y + (focus && i===0 && !isolated ? -16 : 20)} text-anchor="middle">
+          {label.map((part,j)=><tspan x={p.x} dy={j ? 16 : 0}>{part}</tspan>)}
+        </text>}
+      </a>;
+    })}
+  </svg>}
+  {!edges.length && <p class="network-empty">{focus ? '这篇内容暂时没有站内关联。' : '暂无已记录的站内关联。'}</p>}
+  <a class="network-expanded" href={href}>查看完整网络 <span aria-hidden="true">↗</span></a>
+  {focus && local.total > 6 && <small>图中显示 6 项直接关联，共 {local.total} 项。</small>}
+</section>
+<style>
+  .network-heading { display:flex; align-items:center; justify-content:space-between; }
+  .network-heading h2 { margin:0;font-size:1.09rem;letter-spacing:-.03em; }
+  .network-heading a { display:grid;place-items:center; width:30px;height:30px;font-size:1.2rem; }
+  .network-preview svg { width:100%;height:auto;display:block;max-height:216px; overflow:visible; }
+  .network-preview line {stroke:var(--line);stroke-width:1.5}
+  .network-preview text { font: 600 14px system-ui,sans-serif; fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round; }
+  .ring {fill:var(--surface); stroke:var(--blue); opacity:.5}
+  .focus-dot {fill:var(--blue)} .link-dot {fill:var(--muted)}
+  .network-expanded,.network-heading a {color:var(--blue);text-decoration:none}
+  .network-expanded {font-size:.87rem;font-weight:650}
+  .network-expanded:hover {text-decoration:underline}
+  .network-empty,.network-preview small {color:var(--muted);font-size:.83rem;line-height:1.65}
+  .network-preview small {display:block;margin-top:5px}
+</style>

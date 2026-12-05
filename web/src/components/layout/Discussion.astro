@@ -1,0 +1,23 @@
+<details id="__comments" class="wiki-discussion">
+  <summary>文章讨论</summary>
+  <div data-discussion><a href="https://github.com/gy-hou/openresource-wiki/discussions">在 GitHub 查看讨论 ↗</a></div>
+</details>
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('.wiki-discussion').forEach(details => {
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.dataset.loaded) return;
+      details.dataset.loaded = 'true';
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      Object.assign(script.dataset, {
+        repo: 'gy-hou/openresource-wiki', repoId: 'R_kgDOR8Bk-Q', category: 'Announcements',
+        categoryId: 'DIC_kwDOR8Bk-c4C6SaR', mapping: 'pathname', strict: '0',
+        reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'bottom', theme: 'light', lang: 'zh-CN',
+      });
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      details.querySelector('[data-discussion]')?.append(script);
+    });
+    if (location.hash === '#__comments') details.open = true;
+  });
+</script>

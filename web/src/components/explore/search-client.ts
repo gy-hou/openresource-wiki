@@ -1,0 +1,178 @@
+import { searchTerms, searchWiki } from '../../lib/search';
+import { typeLabels, type SearchDoc } from '../../lib/network-model';
+
+function highlight(parent: HTMLElement, source: string, terms: string[]) {
+  const text = source.normalize('NFKC');
+  let offset = 0;
+  // Literal matching also handles search terms that are meaningful in regular expressions.
+  while (offset < text.length) {
+    let next = -1,
+      length = 0;
+    for (const term of terms) {
+      const i = text.toLowerCase().indexOf(term, offset);
+      if (i >= 0 && (next < 0 || i < next || (i === next && term.length > length))) {
+        next = i;
+        length = term.length;
+      }
+    }
+    if (next < 0) {
+      parent.append(text.slice(offset));
+      break;
+    }
+    parent.append(text.slice(offset, next));
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(next, next + length);
+    parent.append(mark);
+    offset = next + length;
+  }
+}
+
+export async function initSearch() {
+  const root = document.querySelector<HTMLElement>('#wiki-search');
+  if (!root) return;
+  const el = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const input = el<HTMLInputElement>('#search-query'),
+    close = el<HTMLAnchorElement>('#search-close');
+  const clear = el<HTMLButtonElement>('#search-clear'),
+    results = el('#search-results');
+  const status = el('#search-status'),
+    hint = el('#search-hint');
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-type]'));
+  const railKinds = [...document.querySelectorAll<HTMLButtonElement>('[data-search-kind]')];
+  const home = root.dataset.home!,
+    params = new URLSearchParams(location.search);
+  let type = params.get('type') ?? '',
+    docs: SearchDoc[] | undefined;
+  if (!Object.hasOwn(typeLabels, type)) type = '';
+  input.value = params.get('q') ?? '';
+  if (document.referrer) {
+    const ref = new URL(document.referrer);
+    if (ref.origin === location.origin && ref.pathname.startsWith(home) && ref.pathname !== location.pathname)
+      close.href = ref.href;
+  }
+  close.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem('orw-search-return', close.href);
+    } catch {
+      /* Closing still works without storage. */
+    }
+  });
+  function persist() {
+    const address = new URL(location.href);
+    for (const [name, value] of [
+      ['q', input.value],
+      ['type', type],
+    ]) {
+      if (value) address.searchParams.set(name, value);
+      else address.searchParams.delete(name);
+    }
+    history.replaceState(history.state, '', address);
+  }
+  function render() {
+    const terms = searchTerms(input.value);
+    clear.hidden = !input.value;
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.type === type)));
+    railKinds.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.searchKind===type)));
+    results.replaceChildren();
+    hint.hidden = !!terms.length;
+    if (!terms.length) {
+      status.textContent = '输入关键词搜索';
+      return;
+    }
+    if (!docs) {
+      status.textContent = '正在读取搜索索引…';
+      return;
+    }
+    const hits = searchWiki(docs, input.value, type);
+    status.textContent = hits.length
+      ? '与“' + input.value.trim() + '”相关的内容 · ' + hits.length + ' 项'
+      : '没有找到相关内容';
+    if (!hits.length) {
+      hint.hidden = false;
+      hint.textContent = '试试更短的关键词，或选择“全部”内容类型。';
+      return;
+    }
+    for (const { item, excerpt } of hits) {
+      const row = document.createElement('article');
+      row.className = 'result-row';
+      const badge = document.createElement('span');
+      badge.className = 'type-badge';
+      badge.textContent = typeLabels[item.type];
+      const body = document.createElement('div'),
+        heading = document.createElement('h3'),
+        link = document.createElement('a');
+      link.href = home.replace(/\/$/, '') + item.route;
+      highlight(link, item.title, terms);
+      heading.append(link);
+      body.append(heading);
+      const desc = document.createElement('p');
+      highlight(desc, excerpt, terms);
+      body.append(desc);
+      if (item.category) {
+        const cat = document.createElement('small');
+        cat.textContent = item.category;
+        body.append(cat);
+      }
+      row.append(badge, body);
+      results.append(row);
+    }
+  }
+  const update = () => {
+    persist();
+    hint.textContent = '可以搜索中文短词、项目名称或正文中的一句话。';
+    render();
+  };
+  input.addEventListener('input', update);
+  railKinds.forEach(button=>button.addEventListener('click',()=>{
+    type=type === button.dataset.searchKind ? '' : button.dataset.searchKind ?? ''; update();
+  }));
+  tabs.forEach((tab) =>
+    tab.addEventListener('click', () => {
+      type = tab.dataset.type ?? '';
+      update();
+    }),
+  );
+  clear.addEventListener('click', () => {
+    input.value = '';
+    update();
+    input.focus();
+  });
+  el<HTMLFormElement>('#search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    results.querySelector<HTMLAnchorElement>('a')?.click();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close.click();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    const links = Array.from(results.querySelectorAll('a'));
+    if (
+      !links.length ||
+      (document.activeElement !== input && !links.includes(document.activeElement as HTMLAnchorElement))
+    )
+      return;
+    event.preventDefault();
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    const next =
+      i < 0
+        ? event.key === 'ArrowDown'
+          ? 0
+          : links.length - 1
+        : (i + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+    links[next].focus();
+  });
+  render();
+  input.focus({ preventScroll: true });
+  try {
+    const response = await fetch(root.dataset.index!);
+    if (!response.ok) throw new Error(String(response.status));
+    docs = (await response.json()) as SearchDoc[];
+    render();
+  } catch {
+    status.textContent = '搜索索引未能加载，请刷新后重试。';
+  }
+}

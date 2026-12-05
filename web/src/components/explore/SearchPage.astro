@@ -1,0 +1,26 @@
+---
+import { typeLabels } from '../../lib/network-model';
+import { url } from '../../lib/paths';
+import './explore.css';
+---
+<div id="wiki-search" data-index={url('/data/search.json')} data-home={url('/')}>
+  <header class="explore-header"><h1>搜索</h1><a id="search-close" class="utility-link" href={url('/')} aria-label="关闭搜索并返回">关闭 <span aria-hidden="true">×</span></a></header>
+  <form id="search-form" role="search" action={url('/search/')}>
+    <label class="explore-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+      <input id="search-query" name="q" type="search" aria-label="搜索内容" placeholder="查找标题、主题或正文…" enterkeyhint="search" autocomplete="off"/>
+      <button type="button" id="search-clear" class="icon-button" aria-label="清除搜索" hidden>×</button>
+    </label>
+    <div class="explore-tabs" role="group" aria-label="按内容类型筛选">
+      {[['', '全部'], ...Object.entries(typeLabels)].map(([key,label]) => <button type="button" data-type={key} aria-pressed={key === ''}>{label}</button>)}
+    </div>
+  </form>
+  <h2 id="search-status" class="result-heading" aria-live="polite">输入关键词搜索</h2>
+  <div id="search-results"></div>
+  <p id="search-hint" class="explore-note">可以搜索中文短词、项目名称或正文中的一句话。</p>
+  <noscript><p>站内搜索需要 JavaScript。你也可以<a href={url('/blog/')}>浏览文章归档</a>。</p></noscript>
+</div>
+<script>
+  import { initSearch } from './search-client';
+  initSearch();
+</script>

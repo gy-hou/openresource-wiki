@@ -1,0 +1,98 @@
+---
+import { url } from '../../lib/paths';
+import { type Entry, labels, tagAnchor } from './content';
+interface Props {
+  entry: Entry;
+  entries: Entry[];
+}
+const { entry, entries } = Astro.props;
+const tags = new Map<string, Entry[]>();
+for (const item of entries) {
+  for (const t of new Set(item.data.tags)) {
+    if (!tags.has(t)) tags.set(t, []);
+    tags.get(t)!.push(item);
+  }
+}
+const sorted = [...tags.keys()].sort((a, b) => a.localeCompare(b, 'zh'));
+const assigned = new Set<string>();
+const anchors = new Map(
+  sorted.map((tag) => {
+    const source =
+      entry.data.legacyLinks?.find((l: { title: string }) => l.title === tag)?.id || tagAnchor(tag);
+    let id = source,
+      n = 2;
+    while (assigned.has(id)) id = source + '-' + n++;
+    assigned.add(id);
+    return [tag, id];
+  }),
+);
+---
+
+<section data-topics>
+  <header class="view-page-head">
+    <p class="view-kicker">内容索引</p><h1>主题标签</h1><p>沿着一个主题，跨栏目阅读。</p>
+  </header>
+  <div class="topic-controls">
+    <label class="archive-select"
+      ><span>按主题浏览</span><select data-topic-picker
+        ><option value="">全部主题</option>{
+          sorted.map((tag) => (
+            <option value={tag}>
+              {tag}（{tags.get(tag)!.length}）
+            </option>
+          ))
+        }</select
+      ></label
+    ><a data-all-topics hidden href={url('/tags/')}>显示全部</a>
+  </div>
+  <div class="topic-groups">
+    {
+      sorted.map((tag) => (
+        <section class="topic-group" data-topic={tag}>
+          <h2 id={anchors.get(tag)}>
+            {tag}
+            <span>{tags.get(tag)!.length}</span>
+          </h2>
+          <ul>
+            {tags.get(tag)!.map((e) => (
+              <li>
+                <span>{e.data.type === 'page' ? '栏目' : labels[e.data.type]}</span>
+                <a href={url(e.data.route)}>{e.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <p data-no-topics hidden>没有找到这个主题。</p>
+  <slot />
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-topics]');
+  if (root) {
+    const picker = root.querySelector<HTMLSelectElement>('[data-topic-picker]')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-topic]')];
+    const apply = () => {
+      const key = new URLSearchParams(location.search).get('tag') || '';
+      picker.value = key;
+      let found = false;
+      for (const group of groups) {
+        group.hidden = !!key && group.dataset.topic !== key;
+        found ||= !group.hidden;
+      }
+      root.querySelector<HTMLElement>('[data-all-topics]')!.hidden = !key;
+      root.querySelector<HTMLElement>('[data-no-topics]')!.hidden = found;
+    };
+    picker.addEventListener('change', () => {
+      const u = new URL(location.href);
+      u.hash = '';
+      if (picker.value) u.searchParams.set('tag', picker.value);
+      else u.searchParams.delete('tag');
+      history.pushState(null, '', u);
+      apply();
+    });
+    window.addEventListener('popstate', apply);
+    apply();
+  }
+</script>

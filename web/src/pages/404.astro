@@ -1,0 +1,20 @@
+---
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { url } from '../lib/paths';
+import { getWiki } from '../lib/wiki';
+import '../styles/views.css';
+const { entries } = await getWiki();
+const entry = entries.find((e) => e.data.route === '/404/');
+---
+
+<WikiLayout title="页面走丢了" canonicalPath="/404/">
+  <header class="view-page-head">
+    <p class="view-kicker">404</p><h1 id="404">页面走丢了</h1><p>{entry?.data.summary}</p>
+  </header>
+  <div class="reader-actions"><a href={url('/')}>回到首页</a><a href={url('/search/')}>搜索内容</a></div>
+  <p class="error-help">
+    可以检查链接拼写，浏览<a href={url('/tags/')}>主题标签</a>，或前往 <a
+      href="https://github.com/gy-hou/openresource-wiki/issues">GitHub Issues</a
+    > 反馈。
+  </p>
+</WikiLayout>

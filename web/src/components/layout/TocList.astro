@@ -1,0 +1,5 @@
+---
+import { padChapter, type Chapter } from '../../lib/toc';
+interface Props {chapters: Chapter[]}
+---
+<ol class="chapter-list">{Astro.props.chapters.map(c => <li><a href={'#'+c.slug} data-heading={c.slug}><span>{padChapter(c.no)}</span><span>{c.text}</span></a></li>)}</ol>

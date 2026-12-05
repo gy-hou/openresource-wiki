@@ -1,0 +1,81 @@
+---
+const { route } = Astro.props as { route: string };
+const type = route.includes('trendr')
+  ? 'chart'
+  : route.includes('openclaw')
+    ? 'terminal'
+    : route.includes('prompts-db')
+      ? 'library'
+      : 'wiki';
+---
+
+<span class="project-art" aria-hidden="true">
+  <svg
+    width="210"
+    height="96"
+    viewBox="0 0 210 96"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    {
+      type === 'wiki' && (
+        <g>
+          <>
+            <rect class="art-paper" x="42" y="12" width="123" height="73" rx="4" />
+            <path d="M42 25h123" />
+            <path class="art-faint" d="M51 19h1m5 0h1m5 0h1" />
+            <rect class="art-tint" x="52" y="35" width="25" height="39" rx="2" />
+            <path d="M87 39h39m-39 9h65m-65 9h48m-48 9h57" />
+          </>
+        </g>
+      )
+    }
+    {
+      type === 'chart' && (
+        <g>
+          <>
+            <path d="m38 61 34-37 33 32 37-37 31 20M38 61l67-5 41 18 27-35" />
+            <path class="art-faint" d="m72 24 74 50" />
+            <g class="art-paper">
+              <>
+                <circle cx="38" cy="61" r="7" />
+                <circle cx="72" cy="24" r="6" />
+                <circle cx="142" cy="19" r="6" />
+                <circle cx="173" cy="39" r="6" />
+                <circle cx="146" cy="74" r="5" />
+              </>
+            </g>
+            <circle class="art-focus" cx="105" cy="56" r="9" />
+          </>
+        </g>
+      )
+    }
+    {
+      type === 'terminal' && (
+        <g>
+          <>
+            <rect class="art-paper" x="39" y="13" width="112" height="62" rx="4" />
+            <path d="M39 27h112m-104-7h1m5 0h1m5 0h1m-8 18 7 5-7 5m15 0h17m-31 9h58" />
+            <rect class="art-tint" x="113" y="49" width="55" height="33" rx="3" />
+            <path d="M122 59h34m-34 8h23" />
+          </>
+        </g>
+      )
+    }
+    {
+      type === 'library' && (
+        <g>
+          <>
+            <rect class="art-tint" x="39" y="37" width="76" height="43" rx="3" />
+            <rect class="art-paper" x="70" y="24" width="77" height="45" rx="3" />
+            <rect class="art-paper" x="99" y="12" width="70" height="46" rx="3" />
+            <path d="M108 23h44m-44 10h51m-51 10h32m-59 9h10m-40 13h13" />
+          </>
+        </g>
+      )
+    }
+  </svg>
+</span>

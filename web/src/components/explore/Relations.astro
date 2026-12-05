@@ -1,0 +1,25 @@
+---
+import { getWiki, type WikiEntry } from '../../lib/wiki';
+import { typeLabels, connections } from '../../lib/network-model';
+import { url } from '../../lib/paths';
+interface Props { entry: WikiEntry }
+const { entry } = Astro.props;
+const { nodes, edges } = await getWiki();
+const links = connections(entry.data.key, edges);
+const groups = [
+  { title: '本文引用', ids: links.outbound }, { title: '引用本文的笔记', ids: links.inbound },
+  { title: '作者关联的内容', ids: links.related }
+].map(g => ({ title: g.title, items: nodes.filter(n => g.ids.has(n.key)) })).filter(g => g.items.length);
+---
+<section class="relations" aria-label="内容关联">
+  {groups.map(group => <div><h2>{group.title}</h2><ul>{group.items.map(n =>
+    <li><a href={url(n.route)}>{n.title}</a><small>{typeLabels[n.type]}</small></li>)}</ul></div>)}
+  {!groups.length && <div><h2>内容关联</h2><p>这篇内容暂时没有站内关联。</p></div>}
+</section>
+<style>
+  .relations {margin-top:2.5rem;border-top:1px solid var(--line);padding-top:.7rem}
+  .relations h2 {font-size:1.13rem;line-height:1.5;color:var(--ink);margin:1rem 0 .5rem}
+  .relations ul {margin:0;padding-left:1.25rem} .relations li {padding:.18rem 0;color:var(--blue)}
+  .relations a {color:var(--blue)} .relations small {margin-left:.5rem;color:var(--muted)}
+  .relations p {color:var(--muted);font-size:.92rem}
+</style>
