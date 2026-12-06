@@ -2,7 +2,7 @@ import {origin} from './address.mjs';
 export const SITE_CONFIG = {
   title: 'Open Resource Wiki',
   description: '记录我做过的项目、正在思考的问题，以及值得分享的工具和经验。',
-  author: 'Gary Hou',
+  author: 'Guangyu Hou',
   url: origin,
   timeZone: 'Australia/Sydney' as string,
 };
