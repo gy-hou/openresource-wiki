@@ -1,6 +1,7 @@
 ---
 import type { Entry, Kind } from './content';
 import { kindForRoute, dateString, sections, labels } from './content';
+import { SITE_CONFIG } from '../../config/site';
 import { getWordCount, getReadingTime } from '../../lib/utils/readingTime';
 import { url } from '../../lib/paths';
 import TagLinks from './TagLinks.astro';
@@ -35,7 +36,7 @@ const about = d.route === '/about/';
     {
       kind === 'article' ? (
         <p class="reader-meta">
-          <span>{d.author || 'Gary Hou'}</span>
+          <span>{d.author || SITE_CONFIG.author}</span>
           {d.pubDate && (
             <time datetime={dateString(d.pubDate)}>
               {dateString(d.pubDate).replace(

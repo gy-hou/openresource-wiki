@@ -1,0 +1,120 @@
+{
+  "commit": "90d9313493ee7fa0d9d9880e6f691cc945707cc6",
+  "branch": "design/cosmos-theme",
+  "markdownTotal": 66,
+  "markdownByType": {
+    "article": 12,
+    "idea": 9,
+    "page": 26,
+    "project": 4,
+    "tool": 15
+  },
+  "searchRecords": 65,
+  "graphNodes": 42,
+  "graphEdges": 8,
+  "routes": [
+    "/",
+    "/about/",
+    "/about/roadmap/",
+    "/blog/",
+    "/blog/2026-年-ai-模型格局谁在领跑/",
+    "/blog/archive/2026/",
+    "/blog/category/ai-工具/",
+    "/blog/category/ai-工程/",
+    "/blog/category/ai-观察/",
+    "/blog/category/热点解读/",
+    "/blog/category/项目/",
+    "/blog/claude-code-memory-analysis/",
+    "/blog/claude-code-进阶使用技巧/",
+    "/blog/deepseek-api-完全使用指南/",
+    "/blog/karpathy-ai-auto-research-trendr/",
+    "/blog/karpathy-knowledge-base/",
+    "/blog/manus-chilling-effect/",
+    "/blog/one-command-stop-openclaw-fake-work/",
+    "/blog/openclaw-advanced/",
+    "/blog/openclaw-harness-engineering/",
+    "/blog/openclaw-tulip-bubble/",
+    "/blog/wechat-ai-agent-architecture/",
+    "/ideas/",
+    "/ideas/agent-memory/",
+    "/ideas/ai-literature-review/",
+    "/ideas/llm-knowledge-base/",
+    "/ideas/open-academic-tools/",
+    "/ideas/open-source-cold-start/",
+    "/ideas/personal-finance-agent/",
+    "/ideas/quant-research/",
+    "/ideas/technical-writing/",
+    "/ideas/xiaohongshu-workflow/",
+    "/projects/",
+    "/projects/advanced-prompts-db/",
+    "/projects/openclaw/",
+    "/projects/openresource-wiki/",
+    "/projects/trendr/",
+    "/prompts/",
+    "/prompts/life/",
+    "/prompts/life/xiaohongshu-writer/",
+    "/prompts/other/",
+    "/prompts/research/",
+    "/prompts/research/knowledge-base-manager/",
+    "/prompts/research/paper-reader/",
+    "/prompts/study/",
+    "/prompts/study/ai-assistant-system/",
+    "/prompts/study/tech-blog-writer/",
+    "/prompts/work/",
+    "/prompts/work/Verifier-skill/",
+    "/prompts/work/claude-code-workflow/",
+    "/prompts/work/code-review-prompt/",
+    "/skills/",
+    "/skills/templates/",
+    "/skills/templates/auto-tag-extractor/",
+    "/skills/templates/chrome-cdp-setup/",
+    "/skills/templates/llm-wiki-agent/",
+    "/skills/templates/xhs-card-generator/",
+    "/tags/",
+    "/toolbox/",
+    "/toolbox/ai-platforms/",
+    "/toolbox/ai-platforms/model-comparison/",
+    "/toolbox/dev-tools/",
+    "/toolbox/dev-tools/ai-coding-tools/",
+    "/toolbox/workflows/",
+    "/toolbox/workflows/wiki-setup-tools/"
+  ],
+  "screenshots": [
+    {
+      "file": "baseline-paper-home-1440.png",
+      "url": "http://127.0.0.1:4329/openresource-wiki/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-15T09:49:13.021Z"
+    },
+    {
+      "file": "baseline-paper-article-1440.png",
+      "url": "http://127.0.0.1:4329/openresource-wiki/blog/karpathy-knowledge-base/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-15T09:49:13.611Z"
+    },
+    {
+      "file": "baseline-paper-graph-1440.png",
+      "url": "http://127.0.0.1:4329/openresource-wiki/graph/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-15T09:49:14.224Z"
+    },
+    {
+      "file": "baseline-paper-home-390.png",
+      "url": "http://127.0.0.1:4329/openresource-wiki/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-15T09:49:14.777Z"
+    }
+  ]
+}

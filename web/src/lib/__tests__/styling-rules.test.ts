@@ -105,20 +105,25 @@ describe('styling ownership rules', () => {
     expect(offenders(all, (s) => /['"][^'"]*base\.css['"]/.test(s))).toEqual(KNOWN);
   });
 
-  it('dark theme keeps the light theme text hierarchy', () => {
+  it('cosmos theme keeps the paper theme text hierarchy without collapsing foreground levels', () => {
     const semantic = read(join(src, 'styles', 'tokens', 'semantic.css'));
-    const [lightPart, darkPart] = semantic.split('html.dark');
+    const block = (selector: string) => {
+      const lines = semantic.split(/\r?\n/);
+      const start = lines.findIndex((l) => l.trim() === `${selector} {`);
+      const end = lines.findIndex((l, i) => i > start && l.trim() === '}');
+      return start >= 0 && end > start ? lines.slice(start + 1, end).join('\n') : '';
+    };
     const values = (css: string) =>
       Object.fromEntries([...css.matchAll(/--(color-fg-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-    const light = values(lightPart);
-    const dark = values(darkPart);
-    const names = Object.keys(light);
+    const paper = values(block(':root[data-theme="paper"]'));
+    const cosmos = values(block(':root[data-theme="cosmos"]'));
+    const names = Object.keys(paper);
     expect(names.length).toBeGreaterThan(1);
     const collapsed: string[] = [];
     for (let i = 0; i < names.length; i++)
       for (let j = i + 1; j < names.length; j++) {
         const [a, b] = [names[i], names[j]];
-        if (light[a] !== light[b] && dark[a] !== undefined && dark[a] === dark[b]) collapsed.push(`${a} = ${b}`);
+        if (paper[a] !== paper[b] && cosmos[a] !== undefined && cosmos[a] === cosmos[b]) collapsed.push(`${a} = ${b}`);
       }
     expect(collapsed).toEqual([]);
   });

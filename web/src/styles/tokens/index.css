@@ -6,8 +6,8 @@
  * 1. primitives.css — raw palette values (--palette-*). Only semantic.css may reference them;
  *    components, layouts and Tailwind never do.
  * 2. semantic.css — what components use: colors, type, spacing, radius, z-index, motion, effects.
- *    Themes only remap this layer: every --color-* in the light :root block must also be defined
- *    in html.dark. Adding a light color means adding its dark value in the same change.
+ *    Themes only remap this layer: every --color-* in `:root[data-theme="cosmos"]` must also be
+ *    defined in `:root[data-theme="paper"]`. Adding a token means adding both theme values.
  * 3. components.css — sizes owned by one layout or component (header height, rail widths,
  *    content measure, chip height). Built from semantic tokens where possible.
  *

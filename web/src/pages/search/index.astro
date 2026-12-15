@@ -11,11 +11,11 @@ const {documents} = await getWiki();
     {Object.entries(typeLabels).map(([type,label])=><button type="button" data-search-kind={type} aria-pressed="false">
       <span>{label}</span><span>{documents.filter(d=>d.type===type).length}</span>
     </button>)}
-    <p>搜索标题、主题与正文。</p>
+    <p>搜索标题、主题与正文。支持 ↑↓ 选择、Enter 打开、Esc 返回。</p>
   </section>
 </WikiLayout>
 <style>
-  .search-scope button{width:100%;border:0;background:transparent;min-height:34px;display:flex;justify-content:space-between;color:var(--muted);padding:4px 8px;border-radius:3px;text-align:left;font-size:14px}
-  .search-scope button[aria-pressed=true],.search-scope button:hover{background:var(--tint);color:var(--blue)}
-  .search-scope p{font-size:13px;color:var(--muted);margin-top:14px}
+  .search-scope button{width:100%;border:0;background:transparent;min-height:36px;display:flex;justify-content:space-between;align-items:center;color:var(--fg-secondary);padding:5px 9px;border-radius:4px;text-align:left;font-size:14px}
+  .search-scope button[aria-pressed=true],.search-scope button:hover{background:var(--bg-tint);color:var(--accent)}
+  .search-scope p{font-size:13px;color:var(--fg-muted);margin-top:14px;line-height:1.6}
 </style>

@@ -4,44 +4,52 @@
  * semantic.css is the only consumer.
  */
 :root {
-  /* Apple-style neutrals */
+  /* Approved Cosmos neutral grayscale palette (strictly R = G = B) */
+  --palette-cosmos-void: #030303;
+  --palette-cosmos-reading: #080808;
+  --palette-cosmos-panel: #0c0c0c;
+  --palette-cosmos-code: #111111;
+  --palette-cosmos-quote: #131313;
+  --palette-cosmos-elevated: #161616;
+  --palette-cosmos-surface: #191919;
+  --palette-cosmos-tint: #1f1f1f;
+  --palette-cosmos-rule-soft: #242424;
+  --palette-cosmos-rule: #343434;
+  --palette-cosmos-selection: #393939;
+  --palette-cosmos-control: #4a4a4a;
+  --palette-cosmos-edge: #545454;
+  --palette-cosmos-border-strong: #727272;
+  --palette-cosmos-subtle: #888888;
+  --palette-cosmos-muted: #969696;
+  --palette-cosmos-kicker: #a2a2a2;
+  --palette-cosmos-secondary: #bdbdbd;
+  --palette-cosmos-quote-rule: #c8c8c8;
+  --palette-cosmos-link: #d4d4d4;
+  --palette-cosmos-primary: #e9e9e9;
+  --palette-cosmos-heading: #f2f2f2;
+  --palette-cosmos-white: #ffffff;
+
+  /* Original Paper editorial palette (preserved verbatim) */
+  --palette-paper-bg: #f7f4ed;
+  --palette-paper-surface: #fcfaf5;
+  --palette-paper-pale: #f0ede6;
+  --palette-paper-tint: #eaf0f6;
+  --palette-paper-selection: #dbe7f6;
+  --palette-paper-line: #dedad1;
+  --palette-paper-subtle: #7a828a;
+  --palette-paper-muted: #5b6268;
+  --palette-paper-body: #353b43;
+  --palette-paper-ink: #20242b;
+  --palette-paper-blue: #285ea8;
+  --palette-paper-blue-hover: #1d4884;
   --palette-gray-0: #ffffff;
-  --palette-gray-50: #f5f5f7;
-  --palette-gray-100: #ebebef;
-  --palette-gray-150: #e8e8ed;
-  --palette-gray-300: #d2d2d7;
-  --palette-gray-500: #86868b;
-  --palette-gray-600: #6e6e73;
-  --palette-gray-700: #424245;
-  --palette-gray-900: #1d1d1f;
-  --palette-blue-600: #0066cc;
 
-  /* Tokyo Night (night variant) */
-  --palette-tokyo-bg: #1a1b26;
-  --palette-tokyo-bg-dark: #16161e;
-  --palette-tokyo-bg-float: #1f2335;
-  --palette-tokyo-bg-highlight: #292e42;
-  --palette-tokyo-bg-surface: #24283b;
-  --palette-tokyo-fg-gutter: #3b4261;
-  --palette-tokyo-fg: #c0caf5;
-  --palette-tokyo-fg-dark: #a9b1d6;
-  --palette-tokyo-fg-muted: #828bb8;  /* tokyonight moon fg_dark */
-  --palette-tokyo-comment: #737aa2;
-  --palette-tokyo-blue: #7aa2f7;
-
-  /* Categorical chart hues, slot order fixed (it is part of the colour-blind safety).
-     Light steps validated on #ffffff, dark steps on #1a1b26 (dataviz validate_palette.js). */
-  --palette-chart-1-light: #2a78d6; /* blue */
-  --palette-chart-2-light: #eb6834; /* orange */
-  --palette-chart-3-light: #1baf7a; /* aqua */
-  --palette-chart-4-light: #eda100; /* yellow */
-  --palette-chart-5-light: #e87ba4; /* magenta */
-  --palette-chart-6-light: #008300; /* green */
-  --palette-chart-1-dark: #3987e5;
-  --palette-chart-2-dark: #d95926;
-  --palette-chart-3-dark: #199e70;
-  --palette-chart-4-dark: #c98500;
-  --palette-chart-5-dark: #d55181;
-  --palette-chart-6-dark: #0ca30c;
-  --palette-chart-ink: #0b0b0b; /* label ink on the yellow slot */
+  /* Categorical chart hues for Paper data visualizations, neutral ramp for Cosmos UI */
+  --palette-chart-1-light: #2a78d6;
+  --palette-chart-2-light: #eb6834;
+  --palette-chart-3-light: #1baf7a;
+  --palette-chart-4-light: #eda100;
+  --palette-chart-5-light: #e87ba4;
+  --palette-chart-6-light: #008300;
+  --palette-chart-ink: #0b0b0b;
 }

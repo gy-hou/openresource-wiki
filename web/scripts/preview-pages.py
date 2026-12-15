@@ -7,9 +7,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 class Preview(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        try:
+            super().log_message(format, *args)
+        except OSError:
+            pass
+
     def send_head(self):
         request = urlsplit(self.path)
-        if request.path == self.mount:
+        if request.path in ("/", self.mount):
             self.send_response(HTTPStatus.MOVED_PERMANENTLY)
             self.send_header("Location", request._replace(path=self.mount+"/").geturl())
             self.send_header("Content-Length", "0")

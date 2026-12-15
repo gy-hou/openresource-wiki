@@ -47,7 +47,7 @@ const points = new Map(nodes.map((n, i) => {
       const drawLabel = focus || accented.has(n.key);
       return <a href={url(n.route)}><title>{n.title}</title>
         {i === 0 && focus && <circle class="ring" cx={p.x} cy={p.y} r="12" />}
-        <circle class:list={[accented.has(n.key) ? 'focus-dot' : 'link-dot']} cx={p.x} cy={p.y} r={accented.has(n.key) ? 6.5 : 4.3}/>
+        <circle class:list={[accented.has(n.key) ? 'focus-dot' : 'link-dot']} cx={p.x} cy={p.y} r={accented.has(n.key) ? 6.2 : 4.1}/>
         {drawLabel && <text x={p.x} y={p.y + (focus && i===0 && !isolated ? -16 : 20)} text-anchor="middle">
           {label.map((part,j)=><tspan x={p.x} dy={j ? 16 : 0}>{part}</tspan>)}
         </text>}
@@ -60,16 +60,18 @@ const points = new Map(nodes.map((n, i) => {
 </section>
 <style>
   .network-heading { display:flex; align-items:center; justify-content:space-between; }
-  .network-heading h2 { margin:0;font-size:1.09rem;letter-spacing:-.03em; }
-  .network-heading a { display:grid;place-items:center; width:30px;height:30px;font-size:1.2rem; }
+  .network-heading h2 { margin:0;font-size:1.09rem;letter-spacing:var(--heading-tracking); }
+  .network-heading a { display:grid;place-items:center; width:30px;height:30px;font-size:1.15rem; }
   .network-preview svg { width:100%;height:auto;display:block;max-height:216px; overflow:visible; }
-  .network-preview line {stroke:var(--line);stroke-width:1.5}
-  .network-preview text { font: 600 14px system-ui,sans-serif; fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round; }
-  .ring {fill:var(--surface); stroke:var(--blue); opacity:.5}
-  .focus-dot {fill:var(--blue)} .link-dot {fill:var(--muted)}
-  .network-expanded,.network-heading a {color:var(--blue);text-decoration:none}
-  .network-expanded {font-size:.87rem;font-weight:650}
-  .network-expanded:hover {text-decoration:underline}
-  .network-empty,.network-preview small {color:var(--muted);font-size:.83rem;line-height:1.65}
+  .network-preview line {stroke:var(--edge-line);stroke-width:1.25}
+  .network-preview text { font: 550 13px var(--font-reading); fill:var(--fg-primary);paint-order:stroke;stroke:var(--node-halo);stroke-width:3.2px;stroke-linejoin:round; }
+  .ring {fill:transparent; stroke:var(--node-active); stroke-width:1.4; opacity:.48}
+  .focus-dot {fill:var(--node-active); filter:drop-shadow(0 0 5px rgba(255,255,255,.45))}
+  .link-dot {fill:var(--node-muted)}
+  .network-preview a:hover .link-dot {fill:var(--node-active)}
+  .network-expanded,.network-heading a {color:var(--link);text-decoration:none}
+  .network-expanded {font-size:.86rem;font-weight:600}
+  .network-expanded:hover,.network-heading a:hover {color:var(--link-hover);text-decoration:underline}
+  .network-empty,.network-preview small {color:var(--fg-muted);font-size:.83rem;line-height:1.65}
   .network-preview small {display:block;margin-top:5px}
 </style>

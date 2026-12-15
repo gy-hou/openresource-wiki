@@ -15,7 +15,7 @@ function definedIn(css: string): Set<string> {
   return new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1].slice(2)));
 }
 
-/** Body of the first rule whose selector line equals `selector`. */
+/** Body of the rule whose selector block ends with `selector {`. */
 function ruleBody(css: string, selector: string): string {
   const lines = css.split(/\r?\n/);
   const start = lines.findIndex((l) => l.trim() === `${selector} {`);
@@ -35,9 +35,8 @@ function walk(dir: string): string[] {
 const HEX_DIRS = ['components', 'layouts', 'pages'].map((d) => join(root, 'src', d));
 /** Files allowed to hard-code colors, each on purpose. */
 const HEX_ALLOWED = [
-  /HomeHero\.astro$/, // white text and a dark credit pill over the photo, same in both themes
-  /[\\/]pages[\\/]404\.astro$/, // Windows blue-screen parody: fixed #0078d7 look, deliberately not themed
-  /[\\/]pages[\\/]link[\\/]/, // standalone link page with its own fixed black design
+  /HomeHero\.astro$/,
+  /[\\/]pages[\\/]link[\\/]/,
 ];
 /** The link page is a standalone design with its own breakpoints, outside the site layout. */
 const BREAKPOINT_EXEMPT = [/[\\/]pages[\\/]link[\\/]/];
@@ -62,12 +61,27 @@ describe('design tokens', () => {
     expect(missing).toEqual([]);
   });
 
-  it('every light --color-* token has a dark counterpart', () => {
+  it('cosmos and paper themes define matching semantic token sets', () => {
     const semantic = read(join(tokenDir, 'semantic.css'));
-    const light = [...semantic.split('/* ===== Light theme (Apple) ===== */')[1].split('html.dark')[0].matchAll(/--(color-[\w-]+)\s*:/g)].map((m) => m[1]);
-    const dark = definedIn(ruleBody(semantic, 'html.dark'));
-    expect(light.length).toBeGreaterThan(0);
-    expect(light.filter((n) => !dark.has(n))).toEqual([]);
+    const cosmos = [...definedIn(ruleBody(semantic, ':root[data-theme="cosmos"]'))].sort();
+    const paper = [...definedIn(ruleBody(semantic, ':root[data-theme="paper"]'))].sort();
+    expect(cosmos.length).toBeGreaterThan(20);
+    expect(cosmos).toEqual(paper);
+  });
+
+  it('every --palette-cosmos-* token is strictly neutral grayscale (R = G = B)', () => {
+    const primitives = read(join(tokenDir, 'primitives.css'));
+    const cosmosColors = [...primitives.matchAll(/(--palette-cosmos-[\w-]+)\s*:\s*#([0-9a-fA-F]{6})\b/g)];
+    expect(cosmosColors.length).toBeGreaterThan(10);
+    const nonNeutral = cosmosColors
+      .filter(([, , hex]) => {
+        const r = hex.slice(0, 2).toLowerCase();
+        const g = hex.slice(2, 4).toLowerCase();
+        const b = hex.slice(4, 6).toLowerCase();
+        return r !== g || g !== b;
+      })
+      .map(([full]) => full);
+    expect(nonNeutral).toEqual([]);
   });
 
   it('--palette-* is only used inside the token files', () => {

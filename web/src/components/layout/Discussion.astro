@@ -7,12 +7,13 @@
     details.addEventListener('toggle', () => {
       if (!details.open || details.dataset.loaded) return;
       details.dataset.loaded = 'true';
+      const theme = document.documentElement.dataset.theme === 'paper' ? 'light' : 'noborder_dark';
       const script = document.createElement('script');
       script.src = 'https://giscus.app/client.js';
       Object.assign(script.dataset, {
         repo: 'gy-hou/openresource-wiki', repoId: 'R_kgDOR8Bk-Q', category: 'Announcements',
         categoryId: 'DIC_kwDOR8Bk-c4C6SaR', mapping: 'pathname', strict: '0',
-        reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'bottom', theme: 'light', lang: 'zh-CN',
+        reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'bottom', theme, lang: 'zh-CN',
       });
       script.crossOrigin = 'anonymous';
       script.async = true;

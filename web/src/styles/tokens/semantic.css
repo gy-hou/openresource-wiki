@@ -1,30 +1,31 @@
 /*
  * Layer 2 — semantic tokens.
- * What components use. Themes only remap this layer.
- * Naming follows Tailwind v4 theme namespaces (--color-*, --text-*, --radius-*, --ease-*)
- * so a later move to Tailwind v4 `@theme` is a rename-free copy.
+ * Unified dual-theme architecture:
+ * - Default `:root` and `:root[data-theme="cosmos"]`: approved neutral black / white / silver-gray Cosmos theme
+ * - `:root[data-theme="paper"]`: preserved original warm beige / ink / editorial blue Paper theme
  */
 
 /* ===== Theme-independent scales ===== */
 :root {
   /* Font families */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Latin Quotes", "PingFang TC", "Noto Sans TC", "Noto Sans TC Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-serif-cosmos: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "Iowan Old Style", "Georgia", serif;
+  --font-ui-cosmos: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Font sizes: fluid from 390px to 2560px viewport */
-  --text-xs: 0.75rem;                                          /* 12, meta and labels */
-  --text-sm: clamp(0.8125rem, 0.801rem + 0.0461vw, 0.875rem);  /* 13 → 14 */
-  --text-base: clamp(1rem, 0.9775rem + 0.0922vw, 1.0625rem);   /* 16 → 17 */
-  --text-lg: clamp(1.0625rem, 1.02rem + 0.2vw, 1.25rem);       /* 17 → 20 */
-  --text-xl: clamp(1.375rem, 1.25rem + 0.55vw, 1.875rem);      /* 22 → 30, article h2 */
-  --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);           /* 24 → 36, lead post title */
-  --text-3xl: clamp(1.875rem, 1.55rem + 1.4vw, 3rem);          /* 30 → 48, article h1 */
-  --text-display: clamp(1.75rem, 1.2rem + 2.2vw, 3.75rem);     /* 28 → 60, hero site name */
-  --text-prose: clamp(1.0625rem, 1.0175rem + 0.11vw, 1.1875rem); /* 17 → 19, article body */
+  --text-xs: 0.75rem;
+  --text-sm: clamp(0.8125rem, 0.801rem + 0.0461vw, 0.875rem);
+  --text-base: clamp(1rem, 0.9775rem + 0.0922vw, 1.0625rem);
+  --text-lg: clamp(1.0625rem, 1.02rem + 0.2vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.25rem + 0.55vw, 1.875rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  --text-3xl: clamp(1.875rem, 1.55rem + 1.4vw, 3rem);
+  --text-display: clamp(1.75rem, 1.2rem + 2.2vw, 3.75rem);
+  --text-prose: clamp(1.0625rem, 1.0175rem + 0.11vw, 1.1875rem);
 
-  /* Fixed sizes for interface elements; they do not scale with the viewport */
-  --text-ui: 1.0625rem;     /* 17: site name, mobile menu items, author name */
-  --text-ui-sm: 0.8125rem;  /* 13: secondary interface text: author role, TOC sub-chapters */
+  --text-ui: 1.0625rem;
+  --text-ui-sm: 0.8125rem;
 
   /* Line heights */
   --leading-tight: 1.2;
@@ -38,18 +39,18 @@
   --tracking-snug: -0.01em;
   --tracking-wide: 0.02em;
 
-  /* Spacing: 4px base, same steps as Tailwind's default scale (p-4 = 16px) */
-  --space-1: 0.25rem;  /* 4 */
-  --space-2: 0.5rem;   /* 8 */
-  --space-3: 0.75rem;  /* 12 */
-  --space-4: 1rem;     /* 16 */
-  --space-5: 1.25rem;  /* 20 */
-  --space-6: 1.5rem;   /* 24 */
-  --space-7: 1.75rem;  /* 28 */
-  --space-8: 2rem;     /* 32 */
-  --space-10: 2.5rem;  /* 40 */
-  --space-12: 3rem;    /* 48 */
-  --space-14: 3.5rem;  /* 56 */
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
 
   /* Radius */
   --radius-sm: 6px;
@@ -62,7 +63,7 @@
   --z-sticky: 10;
   --z-overlay: 20;
   --z-header: 30;
-  --z-modal: 50; /* dialogs over the header, e.g. search */
+  --z-modal: 50;
   --z-skip-link: 100;
 
   /* Motion */
@@ -71,28 +72,113 @@
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Effects */
-  --blur-glass: saturate(180%) blur(20px);
-  --blur-popover: saturate(180%) blur(28px); /* glass dialogs: stronger, so text over busy pages stays legible */
-  --gradient-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 60%);
+  --blur-glass: saturate(140%) blur(16px);
+  --blur-popover: saturate(140%) blur(24px);
+  --gradient-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 60%);
 }
 
-/* ===== Light theme (Apple) ===== */
-:root {
-  --color-bg-default: var(--palette-gray-0);
-  --color-bg-subtle: var(--palette-gray-50);     /* inline code, quotes, table head, image placeholder */
-  --color-bg-muted: var(--palette-gray-50);      /* chips, search field, hover, current item */
-  --color-fg-default: var(--palette-gray-900);   /* headings, primary text */
-  --color-fg-body: var(--palette-gray-700);      /* body copy, excerpts */
-  --color-fg-muted: var(--palette-gray-600);     /* dates, captions, labels */
-  --color-fg-subtle: var(--palette-gray-500);    /* decoration only: list markers, check marks (below text contrast) */
-  --color-border-default: var(--palette-gray-300); /* column lines, header bottom, list headings */
-  --color-border-muted: var(--palette-gray-150);   /* between list items and blocks inside a column */
-  --color-accent: var(--palette-blue-600);
-  --color-media-plate: var(--palette-gray-0);   /* white plate behind product cut-outs, same in both themes */
-  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14); /* floating cards, e.g. archive preview */
-  --color-surface-card: var(--palette-gray-0);   /* raised cards that sit on the page, e.g. archive reader */
+/* ===== Cosmos theme (Default: neutral black, white, silver-gray) ===== */
+:root:not([data-theme="paper"]),
+:root[data-theme="cosmos"] {
+  color-scheme: dark;
+  --color-bg-default: var(--palette-cosmos-void);
+  --color-bg-subtle: var(--palette-cosmos-panel);
+  --color-bg-muted: var(--palette-cosmos-surface);
+  --color-fg-default: var(--palette-cosmos-primary);
+  --color-fg-body: var(--palette-cosmos-secondary);
+  --color-fg-muted: var(--palette-cosmos-muted);
+  --color-fg-subtle: var(--palette-cosmos-border-strong);
+  --color-border-default: var(--palette-cosmos-rule);
+  --color-border-muted: var(--palette-cosmos-rule-soft);
+  --color-accent: var(--palette-cosmos-white);
+  --color-media-plate: var(--palette-gray-0);
+  --shadow-popover: 0 18px 48px rgba(0, 0, 0, 0.72);
+  --color-surface-card: var(--palette-cosmos-panel);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 28px rgba(0, 0, 0, 0.55);
+  --color-series-1: var(--palette-cosmos-white);
+  --color-series-2: var(--palette-cosmos-primary);
+  --color-series-3: var(--palette-cosmos-secondary);
+  --color-series-4: var(--palette-cosmos-muted);
+  --color-series-5: var(--palette-cosmos-border-strong);
+  --color-series-6: var(--palette-cosmos-edge);
+  --color-on-series: var(--palette-cosmos-void);
+  --color-on-series-4: var(--palette-cosmos-void);
+  --color-surface-glass: rgba(3, 3, 3, 0.86);
+  --color-surface-glass-fallback: rgba(8, 8, 8, 0.96);
+  --color-surface-popover: rgba(15, 15, 15, 0.92);
+  --color-surface-popover-fallback: rgba(15, 15, 15, 0.98);
+  --color-scrim: rgba(0, 0, 0, 0.68);
+  --color-hairline: rgba(255, 255, 255, 0.12);
+  --color-code-bg: var(--palette-cosmos-code);
+  --color-code-header: var(--palette-cosmos-elevated);
+  --display-light-only: none;
+  --display-dark-only: block;
+
+  /* Wiki semantic tokens */
+  --bg-canvas: var(--palette-cosmos-void);
+  --bg-reading: var(--palette-cosmos-reading);
+  --bg-rail-left: transparent;
+  --bg-rail-right: transparent;
+  --bg-masthead: rgba(3, 3, 3, 0.9);
+  --bg-surface: var(--palette-cosmos-panel);
+  --bg-elevated: var(--palette-cosmos-elevated);
+  --bg-subtle: var(--palette-cosmos-surface);
+  --bg-tint: var(--palette-cosmos-tint);
+  --bg-code: var(--palette-cosmos-code);
+  --bg-code-bar: var(--palette-cosmos-elevated);
+  --fg-heading: var(--palette-cosmos-heading);
+  --fg-primary: var(--palette-cosmos-primary);
+  --fg-secondary: var(--palette-cosmos-secondary);
+  --fg-muted: var(--palette-cosmos-muted);
+  --link: var(--palette-cosmos-link);
+  --link-hover: var(--palette-cosmos-white);
+  --accent: var(--palette-cosmos-white);
+  --accent-fg: var(--palette-cosmos-panel);
+  --kicker: var(--palette-cosmos-kicker);
+  --rule: var(--palette-cosmos-rule-soft);
+  --rule-strong: var(--palette-cosmos-rule);
+  --control-border: var(--palette-cosmos-control);
+  --control-border-hover: var(--palette-cosmos-secondary);
+  --focus-ring: var(--palette-cosmos-white);
+  --selection-bg: var(--palette-cosmos-selection);
+  --selection-fg: var(--palette-cosmos-white);
+  --quote-rule: var(--palette-cosmos-quote-rule);
+  --quote-bg: var(--palette-cosmos-quote);
+  --node-primary: var(--palette-cosmos-primary);
+  --node-project: var(--palette-cosmos-secondary);
+  --node-idea-stroke: var(--palette-cosmos-link);
+  --node-muted: var(--palette-cosmos-subtle);
+  --node-active: var(--palette-cosmos-white);
+  --node-halo: var(--palette-cosmos-reading);
+  --edge-line: var(--palette-cosmos-edge);
+  --art-surface: var(--palette-cosmos-code);
+  --art-tint: var(--palette-cosmos-tint);
+  --art-stroke: var(--palette-cosmos-secondary);
+  --art-focus: var(--palette-cosmos-heading);
+  --font-body: var(--font-ui-cosmos);
+  --font-reading: var(--font-serif-cosmos);
+  --font-display: var(--font-serif-cosmos);
+  --heading-tracking: 0.015em;
+  --heading-weight: 650;
+}
+
+/* ===== Paper theme (Preserved original warm beige & editorial blue) ===== */
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --color-bg-default: var(--palette-paper-bg);
+  --color-bg-subtle: var(--palette-paper-surface);
+  --color-bg-muted: var(--palette-paper-pale);
+  --color-fg-default: var(--palette-paper-ink);
+  --color-fg-body: var(--palette-paper-body);
+  --color-fg-muted: var(--palette-paper-muted);
+  --color-fg-subtle: var(--palette-paper-subtle);
+  --color-border-default: var(--palette-paper-line);
+  --color-border-muted: var(--palette-paper-pale);
+  --color-accent: var(--palette-paper-blue);
+  --color-media-plate: var(--palette-gray-0);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --color-surface-card: var(--palette-paper-surface);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.07);
-  /* Chart series (categorical, fixed order) and the label ink that sits on each fill. */
   --color-series-1: var(--palette-chart-1-light);
   --color-series-2: var(--palette-chart-2-light);
   --color-series-3: var(--palette-chart-3-light);
@@ -101,53 +187,61 @@
   --color-series-6: var(--palette-chart-6-light);
   --color-on-series: var(--palette-gray-0);
   --color-on-series-4: var(--palette-chart-ink);
-  --color-surface-glass: rgba(255, 255, 255, 0.72);
-  --color-surface-glass-fallback: rgba(255, 255, 255, 0.95);
-  --color-surface-popover: rgba(255, 255, 255, 0.78); /* glass dialog body */
-  --color-surface-popover-fallback: rgba(255, 255, 255, 0.97);
-  --color-scrim: rgba(0, 0, 0, 0.18); /* page dimmer behind dialogs */
-  --color-hairline: rgba(0, 0, 0, 0.08); /* edge of glass surfaces */
-  --color-code-bg: var(--palette-gray-50);
-  --color-code-header: var(--palette-gray-100);
-  /* Show an element in one theme only (e.g. the home banner image): display: var(--display-light-only) */
+  --color-surface-glass: rgba(252, 250, 245, 0.85);
+  --color-surface-glass-fallback: rgba(252, 250, 245, 0.97);
+  --color-surface-popover: rgba(252, 250, 245, 0.92);
+  --color-surface-popover-fallback: rgba(252, 250, 245, 0.98);
+  --color-scrim: rgba(0, 0, 0, 0.18);
+  --color-hairline: rgba(0, 0, 0, 0.08);
+  --color-code-bg: var(--palette-paper-surface);
+  --color-code-header: var(--palette-paper-pale);
   --display-light-only: block;
   --display-dark-only: none;
-  color-scheme: light;
-}
 
-/* ===== Dark theme (Tokyo Night) ===== */
-html.dark {
-  --color-bg-default: var(--palette-tokyo-bg);
-  --color-bg-subtle: var(--palette-tokyo-bg-dark);
-  --color-bg-muted: var(--palette-tokyo-bg-surface);
-  --color-fg-default: var(--palette-tokyo-fg);
-  --color-fg-body: var(--palette-tokyo-fg-dark);
-  --color-fg-muted: var(--palette-tokyo-fg-muted);
-  --color-fg-subtle: var(--palette-tokyo-comment);
-  --color-border-default: var(--palette-tokyo-fg-gutter);
-  --color-border-muted: var(--palette-tokyo-bg-highlight);
-  --color-accent: var(--palette-tokyo-blue);
-  --color-media-plate: var(--palette-gray-0);
-  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --color-surface-card: var(--palette-tokyo-bg-float); /* one step above the page background */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --color-series-1: var(--palette-chart-1-dark);
-  --color-series-2: var(--palette-chart-2-dark);
-  --color-series-3: var(--palette-chart-3-dark);
-  --color-series-4: var(--palette-chart-4-dark);
-  --color-series-5: var(--palette-chart-5-dark);
-  --color-series-6: var(--palette-chart-6-dark);
-  --color-on-series: var(--palette-gray-0);
-  --color-on-series-4: var(--palette-gray-0);
-  --color-surface-glass: rgba(26, 27, 38, 0.75);
-  --color-surface-glass-fallback: rgba(26, 27, 38, 0.95);
-  --color-surface-popover: rgba(31, 35, 53, 0.78);
-  --color-surface-popover-fallback: rgba(31, 35, 53, 0.97);
-  --color-scrim: rgba(0, 0, 0, 0.45);
-  --color-hairline: rgba(255, 255, 255, 0.08);
-  --color-code-bg: var(--palette-tokyo-bg-dark);
-  --color-code-header: var(--palette-tokyo-bg-float);
-  --display-light-only: none;
-  --display-dark-only: block;
-  color-scheme: dark;
+  /* Wiki semantic tokens — exact baseline Paper values */
+  --bg-canvas: var(--palette-paper-bg);
+  --bg-reading: var(--palette-paper-surface);
+  --bg-rail-left: var(--palette-paper-bg);
+  --bg-rail-right: color-mix(in srgb, var(--palette-paper-bg) 73%, var(--palette-paper-surface));
+  --bg-masthead: var(--palette-paper-surface);
+  --bg-surface: var(--palette-paper-surface);
+  --bg-elevated: var(--palette-paper-bg);
+  --bg-subtle: var(--palette-paper-pale);
+  --bg-tint: var(--palette-paper-tint);
+  --bg-code: var(--palette-paper-bg);
+  --bg-code-bar: var(--palette-paper-bg);
+  --fg-heading: var(--palette-paper-ink);
+  --fg-primary: var(--palette-paper-ink);
+  --fg-secondary: var(--palette-paper-muted);
+  --fg-muted: var(--palette-paper-muted);
+  --link: var(--palette-paper-blue);
+  --link-hover: var(--palette-paper-blue-hover);
+  --accent: var(--palette-paper-blue);
+  --accent-fg: var(--palette-paper-surface);
+  --kicker: var(--palette-paper-blue);
+  --rule: var(--palette-paper-line);
+  --rule-strong: var(--palette-paper-line);
+  --control-border: var(--palette-paper-line);
+  --control-border-hover: var(--palette-paper-blue);
+  --focus-ring: var(--palette-paper-blue);
+  --selection-bg: var(--palette-paper-selection);
+  --selection-fg: var(--palette-paper-ink);
+  --quote-rule: var(--palette-paper-blue);
+  --quote-bg: var(--palette-paper-bg);
+  --node-primary: var(--palette-paper-blue);
+  --node-project: var(--palette-paper-ink);
+  --node-idea-stroke: var(--palette-paper-blue);
+  --node-muted: var(--palette-paper-muted);
+  --node-active: var(--palette-paper-blue);
+  --node-halo: var(--palette-paper-surface);
+  --edge-line: color-mix(in srgb, var(--palette-paper-muted) 42%, var(--palette-paper-surface));
+  --art-surface: var(--palette-paper-surface);
+  --art-tint: var(--palette-paper-tint);
+  --art-stroke: var(--palette-paper-blue);
+  --art-focus: var(--palette-paper-blue);
+  --font-body: var(--font-sans);
+  --font-reading: var(--font-sans);
+  --font-display: var(--font-sans);
+  --heading-tracking: -0.052em;
+  --heading-weight: 780;
 }

@@ -17,9 +17,12 @@ const groups = [
   {!groups.length && <div><h2>内容关联</h2><p>这篇内容暂时没有站内关联。</p></div>}
 </section>
 <style>
-  .relations {margin-top:2.5rem;border-top:1px solid var(--line);padding-top:.7rem}
-  .relations h2 {font-size:1.13rem;line-height:1.5;color:var(--ink);margin:1rem 0 .5rem}
-  .relations ul {margin:0;padding-left:1.25rem} .relations li {padding:.18rem 0;color:var(--blue)}
-  .relations a {color:var(--blue)} .relations small {margin-left:.5rem;color:var(--muted)}
-  .relations p {color:var(--muted);font-size:.92rem}
+  .relations {margin-top:2.5rem;border-top:1px solid var(--rule-strong);padding-top:.75rem}
+  .relations h2 {font-family:var(--font-display);font-size:1.15rem;line-height:1.5;color:var(--fg-heading);margin:1rem 0 .5rem}
+  .relations ul {margin:0;padding-left:1.25rem}
+  .relations li {padding:.22rem 0;color:var(--kicker)}
+  .relations a {color:var(--link);text-decoration:underline;text-underline-offset:.18em}
+  .relations a:hover {color:var(--link-hover)}
+  .relations small {margin-left:.5rem;color:var(--fg-muted)}
+  .relations p {color:var(--fg-muted);font-size:.92rem}
 </style>

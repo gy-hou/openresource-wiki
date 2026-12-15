@@ -7,6 +7,7 @@ import { dateString, ordered } from '../components/views/content';
 import TagLinks from '../components/views/TagLinks.astro';
 import Card from '../components/views/Card.astro';
 import Glyph from '../components/views/Glyph.astro';
+import heroBgAsset from '../assets/brand/universe-background.webp';
 import '../styles/views.css';
 
 const { entries } = await getWiki();
@@ -15,10 +16,43 @@ const projects = ordered(entries, 'project');
 const ideas = ordered(entries, 'idea').slice(0, 3);
 const home = entries.find((e) => e.data.route === '/');
 const Content = home ? (await render(home)).Content : undefined;
+const heroBg = heroBgAsset.src;
+const heroMark = url('/assets/brand/guangyu-g-b.svg');
 ---
 
 <WikiLayout title="首页" section="home">
-  <header class="home-intro">
+  <section slot="hero" class="cosmos-hero" aria-label="站点视觉导言">
+    <div class="cosmos-hero-backdrop" aria-hidden="true">
+      <img
+        class="cosmos-hero-stars"
+        src={heroBg}
+        width="1254"
+        height="1254"
+        alt=""
+        fetchpriority="high"
+      />
+      <div class="cosmos-hero-vignette"></div>
+    </div>
+    <div class="cosmos-hero-stage">
+      <img
+        class="cosmos-hero-planet"
+        src={heroMark}
+        width="520"
+        height="520"
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+      />
+      <p class="cosmos-hero-motto">写代码，做研究，记录过程。</p>
+      <a class="cosmos-hero-cue" href="#home-content" aria-label="向下浏览首页内容">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <header id="home-content" class="home-intro">
     <p class="view-kicker">我的中文博客</p>
     <h1>做过的项目，<br />想过的问题。</h1>
     <p class="home-lead">记录研究、实践和灵感，<br />把有用的经验留在这里。</p>

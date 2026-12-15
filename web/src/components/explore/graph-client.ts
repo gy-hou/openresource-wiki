@@ -145,13 +145,13 @@ export async function initGraph() {
     const showLabels = new Set<string>();
     for (const n of [...byRelevance].sort((a, b) => Number(hubs.has(b.key)) - Number(hubs.has(a.key)))) {
       const { x, y } = spots.get(n.key)!,
-        labelWidth = shortLabel(n, width < 500 ? 6 : 11).length * (width < 500 ? 10 : 12);
+        labelWidth = shortLabel(n, width < 500 ? 6 : 11).length * (width < 500 ? 13 : 12);
       const boxX = x > width * 0.7 ? x - labelWidth - 9 : x + 9;
       // Keep the isolated-node matrix free of overlapping labels; hover/focus reveals every full title.
       if (isolates > 10 && !degree.get(n.key)) continue;
       if (
         labelBoxes.every(
-          (b) => Math.abs(y - b.y) > 20 || boxX > b.x + b.width + 2 || boxX + labelWidth + 2 < b.x,
+          (b) => Math.abs(y - b.y) > 22 || boxX > b.x + b.width + 6 || boxX + labelWidth + 6 < b.x,
         )
       ) {
         showLabels.add(n.key);

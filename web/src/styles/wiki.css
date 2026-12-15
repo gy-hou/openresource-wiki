@@ -1,114 +1,1061 @@
 @import './tokens/index.css';
 
 :root {
-  --paper: #f7f4ed;
-  --surface: #fcfaf5;
-  --ink: #20242b;
-  --blue: #285ea8;
-  --muted: #5b6268;
-  --line: #dedad1;
-  --tint: #eaf0f6;
-  --pale: #f0ede6;
   --mast-height: 65px;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --color-fg-default: var(--ink); --color-fg-muted: var(--muted); --color-accent: var(--blue);
-  --color-code-bg: var(--surface); --color-code-header: var(--pale);
-}
-* {box-sizing:border-box}
-html {background:var(--paper);color:var(--ink);font-family:var(--font-sans);scroll-padding-top:calc(var(--mast-height) + 18px);-webkit-text-size-adjust:100%}
-body {margin:0;line-height:1.55}
-a {color:var(--blue);text-decoration:none}
-a:hover {text-decoration:underline;text-underline-offset:3px}
-:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
-button,input,select,textarea {font:inherit;color:inherit}
-button,select,summary {cursor:pointer}
-img,svg {max-width:100%}
-img {height:auto}
-[hidden] {display:none!important}
-.skip-link {position:fixed;z-index:100;top:6px;left:8px;padding:8px 18px;background:var(--surface);transform:translateY(-160%)}
-.skip-link:focus {transform:none}
-.masthead {position:sticky;z-index:20;top:0;background:var(--surface);border-bottom:1px solid var(--line)}
-.mast-inner {height:var(--mast-height);max-width:1550px;margin:auto;padding:0 clamp(20px,3.2vw,52px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}
-.wordmark {display:inline-flex;align-items:center;gap:12px;width:max-content;color:var(--ink);letter-spacing:-.055em;font-size:22px;line-height:1}
-.wordmark svg {color:var(--blue)}.wordmark:hover{text-decoration:none}
-.top-nav,.mast-actions {display:flex;align-items:center}
-.top-nav {gap:clamp(12px,1.65vw,28px);height:100%}
-.top-nav a {position:relative;display:grid;place-items:center;height:100%;padding:0 3px;color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap}
-.top-nav a:hover {color:var(--blue);text-decoration:none}
-.top-nav a[aria-current] {color:var(--blue)}
-.top-nav a[aria-current]::after {content:"";position:absolute;height:2px;bottom:8px;left:0;right:0;background:var(--blue)}
-.mast-actions {justify-content:flex-end;gap:12px}
-.quick-search {display:flex;align-items:center;gap:8px;width:clamp(122px,12vw,185px);min-height:34px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px;padding:4px 10px}
-.quick-search:hover {text-decoration:none;border-color:var(--blue)}
-.quick-search kbd {margin-left:auto;font:11px var(--font-mono)}
-.mast-rss,.menu-toggle {display:grid;place-items:center;width:40px;height:40px;color:var(--muted);background:transparent;border:0}.menu-toggle {display:none}
-.mobile-nav {padding:8px 18px 16px;border-top:1px solid var(--line);grid-template-columns:1fr 1fr;gap:2px}
-.mobile-nav:not([hidden]){display:grid}
-.mobile-nav a {padding:10px 14px;color:var(--ink);font-weight:600}
-.mobile-nav a[aria-current] {color:var(--blue);background:var(--tint);border-radius:4px}
-.wiki-grid {max-width:1550px;margin:0 auto;min-height:calc(100vh - var(--mast-height));display:grid;grid-template-columns:minmax(202px,.88fr) minmax(0,3fr) minmax(260px,1.08fr);background:var(--surface)}
-.wiki-grid.wide {grid-template-columns:minmax(202px,.88fr) minmax(0,4.08fr)}
-.left-rail,.right-rail,.wiki-main {min-width:0}
-.left-rail {border-right:1px solid var(--line);background:var(--paper);padding:0 clamp(20px,2.4vw,38px)}
-.right-rail {border-left:1px solid var(--line);background:color-mix(in srgb,var(--paper) 73%,var(--surface));padding:0 clamp(19px,1.8vw,32px)}
-.left-inner,.right-inner {position:sticky;top:var(--mast-height);max-height:calc(100dvh - var(--mast-height));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:32px 2px}
-.left-inner {display:flex;flex-direction:column;min-height:calc(100dvh - var(--mast-height))}
-.author {display:flex;align-items:center;gap:12px;color:var(--ink);font-size:19px;letter-spacing:-.03em}
-.author:hover{text-decoration:none}
-.monogram {width:44px;height:44px;display:grid;place-items:center;background:var(--blue);color:white;border-radius:50%;font-size:24px;font-weight:700;line-height:1}
-.byline,.rail-sign p {font-size:13px;color:var(--muted);margin:10px 0 0}
-.rail-block {border-top:1px solid var(--line);margin-top:25px;padding-top:22px}
-.rail-block h2,.right-inner h2 {font-size:17px;letter-spacing:-.025em;line-height:1.4;margin:0 0 14px}
-.rail-block h2 a {color:inherit}
-.left-inner nav {display:grid;gap:3px}
-.left-inner nav a {width:fit-content;padding:4px 0;font-size:14px;font-weight:550}
-.rail-chips {display:flex;gap:7px 6px;flex-wrap:wrap}
-.rail-chips a {font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
-.rail-chips a:hover {color:var(--blue);border-color:var(--blue);text-decoration:none}
-.rail-sign {border-top:1px solid var(--line);padding-top:17px;margin-top:auto;font-size:13px}
-.rail-sign a {color:var(--ink);font-weight:600}.rail-sign p{margin:4px 0 0}
-.left-inner .rail-block:last-of-type {margin-bottom:38px}
-.wiki-main {width:100%;max-width:840px;justify-self:center;padding:32px clamp(26px,3.2vw,58px) 64px;overflow-wrap:anywhere}
-.wide .wiki-main {max-width:none}
-.wiki-main:focus {outline:none}
-.chapter-list {list-style:none;padding:0;margin:0}
-.chapter-list a {display:flex;align-items:baseline;gap:10px;padding:5px 0;font-size:13px;color:var(--ink);line-height:1.55}
-.chapter-list a span:first-child {font:11px var(--font-mono);color:var(--muted)}
-.chapter-list a[aria-current],.chapter-list a[aria-current] span:first-child {color:var(--blue);font-weight:600}
-.mobile-toc,.mobile-graph {display:none}
-.wiki-discussion {border-top:1px solid var(--line);margin-top:26px;padding-top:16px;font-size:15px}
-.wiki-discussion summary {font-weight:600;padding:5px 0}.wiki-discussion div {margin:12px 0}
-.site-foot {border-top:1px solid var(--line);max-width:1550px;margin:auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px clamp(20px,3.2vw,52px);font-size:12px;color:var(--muted)}
-.site-foot nav {display:flex;gap:15px;flex-wrap:wrap}.site-foot a{color:inherit}
-@media(max-width:1179.98px){
- .left-rail {display:none}
- .wiki-grid {grid-template-columns:minmax(0,1fr) minmax(238px,27vw)}
- .wiki-grid.wide {grid-template-columns:minmax(0,1fr)}
- .mast-inner {gap:14px;padding-inline:22px}
-}
-@media(max-width:767.98px){
- :root {--mast-height:56px}
- .mast-inner {display:flex;justify-content:space-between;gap:6px;padding:0 16px}
- .wordmark {font-size:19px;gap:8px}.wordmark svg{width:26px}
- .top-nav,.mast-rss,.quick-search span,.quick-search kbd,.right-rail{display:none}
- .mast-actions {gap:2px}
- .quick-search,.menu-toggle {display:grid;width:44px;height:44px;min-height:44px;place-items:center;border:none;padding:0}
- .wiki-grid,.wiki-grid.wide {display:block}
- .wiki-main {padding:22px 18px 40px;max-width:100%}
- .mobile-toc {display:block;margin:0 0 20px;border:1px solid var(--line);border-radius:5px;background:var(--paper);font-size:13px}
- .mobile-toc summary {display:flex;gap:10px;align-items:center;padding:8px 10px;min-height:44px;list-style:none}
- .mobile-toc summary::-webkit-details-marker {display:none}
- .mobile-toc summary b {white-space:nowrap;border-right:1px solid var(--line);padding-right:10px}
- .mobile-toc summary span {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--blue)}
- .mobile-toc .chapter-list {border-top:1px solid var(--line);padding:4px 12px;max-height:52vh;overflow:auto}
- .mobile-toc a {min-height:44px;align-items:center}
- .mobile-graph {display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:5px;background:var(--paper);margin:20px 0 0;padding:10px 12px;min-height:44px;font-size:14px}
- .mobile-graph strong {color:var(--ink)}.mobile-graph span{margin-left:auto}
-}
-@media print {
- .masthead,.left-rail,.right-rail,.mobile-toc,.mobile-graph,.site-foot,.wiki-discussion{display:none}
- .wiki-grid{display:block}.wiki-main{max-width:none;padding:0}
 }
 
-.plain-navigation{display:flex;gap:.8rem;flex-wrap:wrap;padding:.4rem 1rem}
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+html {
+  background: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: var(--font-body);
+  scroll-padding-top: calc(var(--mast-height) + 18px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  line-height: 1.55;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Subtle outer-edge Milky Way stardust on wide desktop screens in Cosmos mode; center reading zone remains calm solid dark. */
+@media (min-width: 1180px) {
+  :root[data-theme='cosmos'] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(3, 3, 3, 0.28) 0%,
+        rgba(3, 3, 3, 0.88) 17%,
+        #030303 26%,
+        #030303 74%,
+        rgba(3, 3, 3, 0.88) 83%,
+        rgba(3, 3, 3, 0.28) 100%
+      ),
+      url('../assets/brand/universe-background.webp');
+    background-size: 100% 100%, cover;
+    background-position: center, center top;
+    background-repeat: no-repeat;
+    opacity: 0.72;
+  }
+}
+
+.masthead,
+.wiki-grid,
+.site-foot {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+summary {
+  cursor: pointer;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 6px;
+  left: 8px;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  color: var(--fg-primary);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Brand mark visibility per theme */
+.brand-mark-cosmos,
+.author-mark-cosmos {
+  display: block;
+  flex: none;
+}
+
+.brand-mark-paper,
+.author-mark-paper {
+  display: none;
+}
+
+:root[data-theme='paper'] .brand-mark-cosmos,
+:root[data-theme='paper'] .author-mark-cosmos {
+  display: none;
+}
+
+:root[data-theme='paper'] .brand-mark-paper {
+  display: inline-flex;
+  align-items: center;
+}
+
+:root[data-theme='paper'] .author-mark-paper {
+  display: grid;
+}
+
+/* Masthead */
+.masthead {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  background: var(--bg-masthead);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+:root[data-theme='cosmos'] .masthead {
+  backdrop-filter: blur(12px);
+}
+
+.mast-inner {
+  height: var(--mast-height);
+  max-width: 1550px;
+  margin: auto;
+  padding: 0 clamp(20px, 3.2vw, 52px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: max-content;
+  color: var(--fg-heading);
+  letter-spacing: -0.04em;
+  font-size: 21px;
+  line-height: 1;
+}
+
+:root[data-theme='cosmos'] .wordmark b {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.wordmark svg {
+  color: var(--accent);
+}
+
+.wordmark:hover {
+  color: var(--fg-heading);
+  text-decoration: none;
+}
+
+.top-nav,
+.mast-actions {
+  display: flex;
+  align-items: center;
+}
+
+.top-nav {
+  gap: clamp(12px, 1.65vw, 28px);
+  height: 100%;
+}
+
+.top-nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 3px;
+  color: var(--fg-primary);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-theme='cosmos'] .top-nav a {
+  font-family: var(--font-reading);
+  font-weight: 500;
+  color: var(--fg-secondary);
+  letter-spacing: 0.04em;
+}
+
+.top-nav a:hover,
+:root[data-theme='cosmos'] .top-nav a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.top-nav a[aria-current],
+:root[data-theme='cosmos'] .top-nav a[aria-current] {
+  color: var(--accent);
+}
+
+.top-nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+}
+
+:root[data-theme='paper'] .top-nav a[aria-current]::after {
+  bottom: 8px;
+}
+
+.mast-actions {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.quick-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(120px, 11.5vw, 182px);
+  min-height: 34px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--fg-secondary);
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
+:root[data-theme='cosmos'] .quick-search {
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(15, 15, 15, 0.85);
+}
+
+.quick-search:hover {
+  text-decoration: none;
+  border-color: var(--control-border-hover);
+  color: var(--fg-primary);
+}
+
+.quick-search kbd {
+  margin-left: auto;
+  font: 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+/* Theme switcher (Desktop & Mobile) */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--bg-surface);
+  gap: 2px;
+}
+
+:root[data-theme='paper'] .theme-switch {
+  border-radius: 6px;
+}
+
+.theme-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+:root[data-theme='paper'] .theme-switch button {
+  border-radius: 4px;
+}
+
+.theme-switch button:hover {
+  color: var(--fg-primary);
+}
+
+.theme-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.mast-rss,
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--fg-muted);
+  background: transparent;
+  border: 0;
+}
+
+.mast-rss:hover {
+  color: var(--accent);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* Mobile Navigation Drawer */
+.mobile-nav {
+  padding: 12px 20px 22px;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--bg-canvas);
+}
+
+.mobile-nav:not([hidden]) {
+  display: block;
+}
+
+.mobile-nav-links {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.mobile-nav-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 10px 4px;
+  color: var(--fg-primary);
+  font-weight: 600;
+  font-size: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+:root[data-theme='cosmos'] .mobile-nav-links a {
+  font-family: var(--font-reading);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.mobile-nav-links a:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.mobile-nav-links a[aria-current] {
+  color: var(--accent);
+}
+
+:root[data-theme='cosmos'] .mobile-nav-links a[aria-current] > span:first-child::before {
+  content: '•';
+  margin-right: 10px;
+  color: var(--accent);
+}
+
+:root[data-theme='paper'] .mobile-nav-links a[aria-current] {
+  background: var(--bg-tint);
+  padding-inline: 10px;
+  border-radius: 4px;
+}
+
+.mobile-chevron {
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+.mobile-theme-panel {
+  margin-top: 18px;
+  padding-top: 4px;
+}
+
+.mobile-panel-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  margin-bottom: 10px;
+}
+
+:root[data-theme='cosmos'] .mobile-panel-title {
+  font-family: var(--font-reading);
+  font-size: 15px;
+}
+
+.mobile-theme-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mobile-theme-buttons button {
+  min-height: 44px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--fg-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-theme='cosmos'] .mobile-theme-buttons button {
+  font-family: var(--font-reading);
+  font-weight: 500;
+}
+
+.mobile-theme-buttons button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-tint);
+}
+
+.mobile-author {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--fg-primary);
+}
+
+.mobile-author:hover {
+  text-decoration: none;
+}
+
+.mobile-author-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-author-copy strong {
+  font-size: 15px;
+  color: var(--fg-heading);
+}
+
+:root[data-theme='cosmos'] .mobile-author-copy strong {
+  font-family: var(--font-display);
+}
+
+.mobile-author-copy span {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+/* Main 3-Column Wiki Grid */
+.wiki-grid {
+  max-width: 1480px;
+  margin: 0 auto;
+  min-height: calc(100vh - var(--mast-height));
+  display: grid;
+  grid-template-columns: minmax(202px, 0.86fr) minmax(0, 2.95fr) minmax(256px, 1.06fr);
+  background: var(--bg-reading);
+}
+
+:root[data-theme='paper'] .wiki-grid {
+  max-width: 1550px;
+  grid-template-columns: minmax(202px, 0.88fr) minmax(0, 3fr) minmax(260px, 1.08fr);
+}
+
+:root[data-theme='cosmos'] .wiki-grid {
+  background: transparent;
+}
+
+.wiki-grid.wide {
+  grid-template-columns: minmax(202px, 0.88fr) minmax(0, 4.08fr);
+}
+
+:root[data-theme='cosmos'] .wiki-grid.wide {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1380px;
+}
+
+:root[data-theme='cosmos'] .wiki-grid.wide .left-rail {
+  display: none;
+}
+
+.left-rail,
+.right-rail,
+.wiki-main {
+  min-width: 0;
+}
+
+.left-rail {
+  border-right: 1px solid var(--rule);
+  background: var(--bg-rail-left);
+  padding: 0 clamp(20px, 2.3vw, 36px);
+}
+
+.right-rail {
+  border-left: 1px solid var(--rule);
+  background: var(--bg-rail-right);
+  padding: 0 clamp(19px, 1.8vw, 32px);
+  overflow-x: clip;
+}
+
+.left-inner,
+.right-inner {
+  position: sticky;
+  top: var(--mast-height);
+  max-height: calc(100dvh - var(--mast-height));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+  padding: 32px 2px;
+}
+
+.left-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--mast-height));
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--fg-heading);
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+
+:root[data-theme='cosmos'] .author {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.author:hover {
+  color: var(--fg-heading);
+  text-decoration: none;
+}
+
+.monogram {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+
+:root:not([data-theme='paper']) .author-mark-paper,
+:root:not([data-theme='paper']) .brand-mark-paper {
+  display: none;
+}
+
+.byline,
+.rail-sign p {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 10px 0 0;
+  line-height: 1.65;
+}
+
+.rail-block {
+  border-top: 1px solid var(--rule);
+  margin-top: 25px;
+  padding-top: 22px;
+}
+
+.rail-block h2,
+.right-inner h2 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  margin: 0 0 14px;
+  color: var(--fg-heading);
+}
+
+:root[data-theme='cosmos'] .rail-block h2,
+:root[data-theme='cosmos'] .right-inner h2 {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.rail-block h2 a {
+  color: inherit;
+}
+
+.left-inner nav {
+  display: grid;
+  gap: 3px;
+}
+
+.left-inner nav a {
+  width: fit-content;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+:root[data-theme='cosmos'] .left-inner nav {
+  gap: 0;
+}
+
+:root[data-theme='cosmos'] .left-inner nav a {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--fg-secondary);
+  font-family: var(--font-reading);
+  font-weight: 500;
+}
+
+:root[data-theme='cosmos'] .left-inner nav a::after {
+  content: '›';
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+}
+
+:root[data-theme='cosmos'] .left-inner nav a:hover {
+  color: var(--link-hover);
+  text-decoration: none;
+}
+
+.rail-chips {
+  display: flex;
+  gap: 7px 6px;
+  flex-wrap: wrap;
+}
+
+.rail-chips a {
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  color: var(--fg-secondary);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.rail-chips a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.rail-sign {
+  border-top: 1px solid var(--rule);
+  padding-top: 17px;
+  margin-top: auto;
+  font-size: 13px;
+}
+
+.rail-sign a {
+  color: var(--fg-heading);
+  font-weight: 600;
+}
+
+.rail-sign p {
+  margin: 4px 0 0;
+}
+
+.left-inner .rail-block:last-of-type {
+  margin-bottom: 38px;
+}
+
+.wiki-main {
+  width: 100%;
+  max-width: 820px;
+  justify-self: center;
+  padding: 34px clamp(26px, 3.2vw, 56px) 68px;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='paper'] .wiki-main {
+  max-width: 840px;
+  padding: 32px clamp(26px, 3.2vw, 58px) 64px;
+}
+
+:root[data-theme='cosmos'] .wiki-main {
+  background: var(--bg-reading);
+}
+
+.wide .wiki-main {
+  max-width: none;
+}
+
+:root[data-theme='cosmos'] .wide .wiki-main {
+  background: rgba(6, 6, 6, 0.88);
+}
+
+.wiki-main:focus {
+  outline: none;
+}
+
+.chapter-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chapter-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--fg-secondary);
+  line-height: 1.55;
+}
+
+:root[data-theme='paper'] .chapter-list a {
+  color: var(--fg-primary);
+}
+
+.chapter-list a:hover {
+  color: var(--accent);
+}
+
+.chapter-list a span:first-child {
+  font: 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.chapter-list a[aria-current],
+.chapter-list a[aria-current] span:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:root[data-theme='cosmos'] .toc-desktop .chapter-list a[aria-current] {
+  border-left: 2px solid var(--accent);
+  padding-left: 9px;
+}
+
+.mobile-toc,
+.mobile-graph {
+  display: none;
+}
+
+.wiki-discussion {
+  border-top: 1px solid var(--rule);
+  margin-top: 26px;
+  padding-top: 16px;
+  font-size: 15px;
+}
+
+.wiki-discussion summary {
+  font-weight: 600;
+  padding: 5px 0;
+  color: var(--fg-heading);
+}
+
+.wiki-discussion div {
+  margin: 12px 0;
+}
+
+.site-foot {
+  border-top: 1px solid var(--rule-strong);
+  max-width: 1550px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 22px clamp(20px, 3.2vw, 52px);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.site-foot nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.site-foot a {
+  color: inherit;
+}
+
+.site-foot a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 1179.98px) {
+  .left-rail {
+    display: none;
+  }
+  .wiki-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(238px, 27vw);
+  }
+  .wiki-grid.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mast-inner {
+    gap: 12px;
+    padding-inline: 20px;
+  }
+  .quick-search kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .mast-inner {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .wordmark {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .wordmark svg,
+  .wordmark .brand-mark-cosmos {
+    width: 28px;
+    height: 28px;
+  }
+  .top-nav {
+    justify-content: center;
+    gap: clamp(8px, 1.4vw, 16px);
+  }
+  .top-nav a {
+    font-size: 14px;
+  }
+  .quick-search span,
+  .mast-rss {
+    display: none;
+  }
+  .quick-search {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  :root[data-theme='cosmos'] .quick-search {
+    padding: 0;
+  }
+  .right-rail {
+    display: none;
+  }
+  .wiki-grid,
+  .wiki-grid.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-main {
+    max-width: 760px;
+  }
+  .mobile-toc {
+    display: block;
+    margin: 0 0 20px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    background: var(--bg-elevated);
+    font-size: 13px;
+  }
+  :root[data-theme='cosmos'] .mobile-toc {
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .mobile-toc summary {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    min-height: 44px;
+    list-style: none;
+  }
+  :root[data-theme='cosmos'] .mobile-toc summary {
+    padding-inline: 2px;
+  }
+  .mobile-toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-toc summary b {
+    white-space: nowrap;
+    border-right: 1px solid var(--rule-strong);
+    padding-right: 10px;
+    color: var(--fg-heading);
+  }
+  :root[data-theme='cosmos'] .mobile-toc summary b {
+    font-family: var(--font-reading);
+    font-size: 15px;
+  }
+  .mobile-toc summary span {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--link);
+  }
+  .mobile-toc .chapter-list {
+    border-top: 1px solid var(--rule);
+    padding: 4px 12px;
+    max-height: 52vh;
+    overflow: auto;
+  }
+  .mobile-toc a {
+    min-height: 44px;
+    align-items: center;
+  }
+  .mobile-graph {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    background: var(--bg-elevated);
+    margin: 24px 0 0;
+    padding: 10px 12px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+  :root[data-theme='cosmos'] .mobile-graph {
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
+    padding-inline: 2px;
+  }
+  .mobile-graph strong {
+    color: var(--fg-heading);
+  }
+  :root[data-theme='cosmos'] .mobile-graph strong {
+    font-family: var(--font-reading);
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .mobile-graph span {
+    margin-left: auto;
+    color: var(--fg-secondary);
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --mast-height: 56px;
+  }
+  .mast-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 16px;
+  }
+  .top-nav,
+  .theme-switch {
+    display: none;
+  }
+  .mast-actions {
+    gap: 2px;
+  }
+  .quick-search,
+  .menu-toggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    place-items: center;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  :root[data-theme='cosmos'] .quick-search {
+    background: transparent;
+  }
+  .wiki-grid,
+  .wiki-grid.wide {
+    display: block;
+  }
+  .wiki-main {
+    padding: 22px 20px 44px;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .masthead,
+  .left-rail,
+  .right-rail,
+  .mobile-toc,
+  .mobile-graph,
+  .site-foot,
+  .wiki-discussion,
+  .cosmos-hero {
+    display: none;
+  }
+  .wiki-grid {
+    display: block;
+  }
+  .wiki-main {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+.plain-navigation {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 1rem;
+}

@@ -169,21 +169,30 @@ const toolSections = entries.filter((e) =>
     }
     {
       about && (
-        <section class="view-rail-box">
-          <>
-            <h2>从这里开始</h2>
-            <ul>
-              {(['article', 'project', 'tool'] as const).map((k) => (
+        <>
+          <section class="view-rail-box cosmos-only-box">
+            <h2>这个标识</h2>
+            <div class="cosmos-brand-note">
+              <img src={url('/assets/brand/guangyu-g-b.svg')} width="52" height="52" alt="" aria-hidden="true" decoding="async" />
+              <p>光，是探索的起点；<br />宇，是容纳想法的空间。</p>
+            </div>
+          </section>
+          <section class="view-rail-box">
+            <>
+              <h2>从这里开始</h2>
+              <ul>
+                {(['article', 'project', 'tool'] as const).map((k) => (
+                  <li>
+                    <a href={url(sections[k])}>{labels[k]}</a>
+                  </li>
+                ))}
                 <li>
-                  <a href={url(sections[k])}>{labels[k]}</a>
+                  <a href={url('/about/roadmap/')}>路线图</a>
                 </li>
-              ))}
-              <li>
-                <a href={url('/about/roadmap/')}>路线图</a>
-              </li>
-            </ul>
-          </>
-        </section>
+              </ul>
+            </>
+          </section>
+        </>
       )
     }
   </Fragment>
