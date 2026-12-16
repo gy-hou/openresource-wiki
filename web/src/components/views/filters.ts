@@ -12,6 +12,14 @@ export function bindArchive(root: HTMLElement) {
     tags: JSON.parse(el.dataset.tags || '[]') as string[],
     category: el.dataset.category || '',
   }));
+  const renderCount = (count: number) => {
+    if (!counter) return;
+    const unitZh = counter.dataset.unit || '项';
+    const unitEn = counter.dataset.unitEn || 'items';
+    const lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+    counter.textContent = lang === 'zh' ? `${count} ${unitZh}` : `${count} ${unitEn}`;
+  };
+  let lastCount = items.length;
   const apply = () => {
     const params = new URLSearchParams(location.search);
     const q = params.get('q') || '',
@@ -30,10 +38,11 @@ export function bindArchive(root: HTMLElement) {
       item.el.hidden = !shown;
       if (shown) count++;
     }
+    lastCount = count;
     root
       .querySelectorAll<HTMLElement>('[data-group]')
       .forEach((g) => (g.hidden = !g.querySelector('[data-item]:not([hidden])')));
-    if (counter) counter.textContent = count + ' ' + counter.dataset.unit;
+    renderCount(count);
     if (empty) empty.hidden = count > 0;
     if (clear) clear.hidden = !q && !topic && !category;
   };
@@ -65,5 +74,6 @@ export function bindArchive(root: HTMLElement) {
     (query || tag)?.focus();
   });
   window.addEventListener('popstate', apply);
+  window.addEventListener('orw:langchange', () => renderCount(lastCount));
   apply();
 }

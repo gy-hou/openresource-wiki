@@ -1,21 +1,24 @@
 ---
 import WikiLayout from '../../layouts/WikiLayout.astro';
 import SearchPage from '../../components/explore/SearchPage.astro';
-import {getWiki} from '../../lib/wiki';
-import {typeLabels} from '../../lib/network-model';
-const {documents} = await getWiki();
+import { TYPE_LABELS_EN } from '../../config/i18n';
+import { getWiki } from '../../lib/wiki';
+import { typeLabels } from '../../lib/network-model';
+const { documents } = await getWiki();
 ---
-<WikiLayout title="搜索"><SearchPage />
+<WikiLayout title="搜索" titleEn="Search"><SearchPage />
   <section slot="rail" class="rail-block search-scope">
-    <h2>按类型筛选</h2>
+    <h2><span class="lang-zh">按类型筛选</span><span class="lang-en rail-head-en" lang="en">Filter by Type</span></h2>
     {Object.entries(typeLabels).map(([type,label])=><button type="button" data-search-kind={type} aria-pressed="false">
-      <span>{label}</span><span>{documents.filter(d=>d.type===type).length}</span>
+      <span><span class="lang-zh">{label}</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">{TYPE_LABELS_EN[type]}</span></span>
+      <span>{documents.filter(d=>d.type===type).length}</span>
     </button>)}
-    <p>搜索标题、主题与正文。支持 ↑↓ 选择、Enter 打开、Esc 返回。</p>
+    <p class="lang-zh">搜索标题、主题与正文。支持 ↑↓ 选择、Enter 打开、Esc 返回。</p>
+    <p class="lang-en rail-copy-en" lang="en">Search Chinese or English titles, topics, and body text. Use ↑↓ to navigate, Enter to open, Esc to return.</p>
   </section>
 </WikiLayout>
 <style>
   .search-scope button{width:100%;border:0;background:transparent;min-height:36px;display:flex;justify-content:space-between;align-items:center;color:var(--fg-secondary);padding:5px 9px;border-radius:4px;text-align:left;font-size:14px}
   .search-scope button[aria-pressed=true],.search-scope button:hover{background:var(--bg-tint);color:var(--accent)}
-  .search-scope p{font-size:13px;color:var(--fg-muted);margin-top:14px;line-height:1.6}
+  .search-scope p{font-size:13px;color:var(--fg-muted);margin-top:10px;line-height:1.6}
 </style>

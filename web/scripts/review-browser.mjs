@@ -177,12 +177,38 @@ async function runReview() {
     return;
   }
 
-  // Verify default Cosmos theme on fresh visit (even with OS light color-scheme)
+  // Verify default Cosmos theme + default English (`en`) mode on fresh visit (no simultaneous zh+en stacking)
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open('');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'cosmos');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lang), 'en');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   assert.ok(await page.locator('.cosmos-hero').isVisible());
+  assert.ok(await page.locator('.cosmos-hero-motto-en').isVisible());
+  assert.ok(await page.locator('.cosmos-hero-motto.lang-zh').isHidden());
+  assert.equal(await page.locator('.top-nav a').first().innerText(), 'Home');
   await assertCosmosNeutralPalette();
+
+  // Verify switching to Chinese (`zh`) hides English, shows Chinese, persists across pages & reload, then switch back to `en`
+  await page.locator('.mast-actions [data-lang-choice="zh"]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lang), 'zh');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-CN');
+  assert.ok(await page.locator('.cosmos-hero-motto.lang-zh').isVisible());
+  assert.ok(await page.locator('.cosmos-hero-motto-en').isHidden());
+  assert.equal(await page.locator('.top-nav a').first().innerText(), '首页');
+  await open('about/');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lang), 'zh');
+  assert.equal(await page.locator('.reader-head h1').innerText(), '关于我');
+  await page.reload();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lang), 'zh');
+  await noOverflow();
+  await recordShot('cosmos-desktop-about-zh-1440', 'cosmos', '宇宙桌面关于页（中文切换态）', { width: 1440, height: 1000 });
+  await page.locator('.mast-actions [data-lang-choice="en"]').click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lang), 'en');
+  assert.equal(await page.locator('.reader-head h1').innerText(), 'About Me');
+  checks.langSwitch = '默认加载全英文 EN（零中英同时堆叠），支持一键切换中文并跨页/刷新保持，随时切回 EN';
+
+  await open('');
 
   // Capture Cosmos below-the-fold home content screenshot as well
   await page.evaluate(() => document.getElementById('home-content')?.scrollIntoView({ block: 'start' }));
@@ -292,7 +318,7 @@ async function runReview() {
   await open('');
   await page.keyboard.press('Control+k');
   await page.waitForURL('**/search/');
-  await page.locator('#search-query').fill('知识库');
+  await page.locator('#search-query').fill('knowledge base');
   await page.waitForSelector('#search-results a');
   assert.ok((await page.locator('#search-results mark').count()) > 0);
   await page.locator('#wiki-search [data-type="idea"]').click();
@@ -300,11 +326,11 @@ async function runReview() {
     await page
       .locator('#search-results .type-badge')
       .allTextContents()
-      .then((a) => a.length > 0 && a.every((t) => t === '想法')),
+      .then((a) => a.length > 0 && a.every((t) => t === 'Idea')),
   );
   await page.reload();
   await page.waitForSelector('#search-results a');
-  assert.equal(await page.locator('#search-query').inputValue(), '知识库');
+  assert.equal(await page.locator('#search-query').inputValue(), 'knowledge base');
   await page.locator('#search-query').focus();
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'A');
@@ -314,7 +340,7 @@ async function runReview() {
   await page.goBack();
   await page.waitForSelector('#search-results a');
   await page.locator('#search-query').fill('zzqq未匹配的词zzqq');
-  await page.waitForFunction(() => document.querySelector('#search-status')?.textContent?.includes('没有找到'));
+  await page.waitForFunction(() => document.querySelector('#search-status')?.textContent?.includes('No matching'));
   await page.locator('#search-clear').click();
   assert.equal(await page.locator('#search-query').inputValue(), '');
   await open('projects/');
@@ -323,7 +349,7 @@ async function runReview() {
   await page.keyboard.press('Escape');
   await page.waitForURL('**/projects/');
   assert.ok(await page.locator('[data-search-shortcut]').evaluate((el) => el === document.activeElement));
-  checks.search = '中文输入、高亮、类型、刷新保留、上下方向键/确认、返回、空结果、清除、Esc、焦点归还';
+  checks.search = '英文/中文输入、高亮、类型、刷新保留、上下方向键/确认、返回、空结果、清除、Esc、焦点归还';
 
   await open('blog/');
   await page.locator('[data-category-choice]').nth(1).click();
@@ -337,13 +363,19 @@ async function runReview() {
   checks.archive = '分类、空状态、清除与浏览器后退';
 
   await open('prompts/research/paper-reader/');
-  const code = await page.locator('.reader-code pre code').first().textContent();
-  assert.ok(code?.includes('研究助理'));
-  await page.getByRole('button', { name: '复制这段内容' }).first().click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+  const enCode = await page.locator('.reader-code:visible pre code').first().textContent();
+  assert.ok(enCode && /research assistant/i.test(enCode));
+  await page.locator('.reader-code:visible').first().getByRole('button', { name: 'Copy code block' }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), enCode);
+  await page.locator('.mast-actions [data-lang-choice="zh"]').click();
+  const zhCode = await page.locator('.reader-code:visible pre code').first().textContent();
+  assert.ok(zhCode?.includes('研究助理'));
+  await page.locator('.reader-code:visible').first().getByRole('button', { name: '复制这段内容' }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), zhCode);
+  await page.locator('.mast-actions [data-lang-choice="en"]').click();
   await page.locator('[data-copy-page]').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), page.url());
-  checks.clipboard = '提示词完整字符及分享链接与剪贴板逐字相等';
+  checks.clipboard = '英文与中文模式下提示词完整字符及分享链接均与剪贴板逐字相等';
 
   await open('ideas/llm-knowledge-base/');
   const origin = page.url();
@@ -370,7 +402,7 @@ async function runReview() {
   await page.locator('#graph-query').fill('未匹配zzq');
   assert.ok(await page.locator('#graph-empty').isVisible());
   await page.locator('#graph-reset').click();
-  await page.locator('#graph-tag').selectOption({ label: '知识库' });
+  await page.locator('#graph-tag').selectOption({ label: 'Knowledge Base' });
   assert.ok((await page.locator('.graph-node').count()) < total);
   assert.equal(await page.locator('.graph-node').count(), await page.locator('#graph-list li').count());
   await page.locator('#graph-reset').click();
@@ -418,7 +450,7 @@ async function runReview() {
 
   await page.setViewportSize({ width: 360, height: 800 });
   await open('prompts/work/Verifier-skill/');
-  const scrollable = page.locator('.reader-code pre').first();
+  const scrollable = page.locator('.reader-code:visible pre').first();
   const localScroll = await scrollable.evaluate((el) => {
     el.scrollLeft = 65;
     return [el.clientWidth, el.scrollWidth, el.scrollLeft];
@@ -435,7 +467,12 @@ async function runReview() {
   const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const plain = await noJS.newPage();
   await plain.goto(new URL('ideas/llm-knowledge-base/', base).href);
-  assert.ok(await plain.locator('.reading-body').innerText().then((t) => t.includes('知识库')));
+  assert.ok(
+    await plain
+      .locator('.reading-body')
+      .innerText()
+      .then((t) => /knowledge base/i.test(t) && !t.includes('知识库管理')),
+  );
   assert.ok(await plain.locator('.plain-navigation a').first().isVisible());
   await plain.goto(new URL('graph/', base).href);
   await plain.locator('.graph-list summary').click();

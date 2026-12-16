@@ -38,7 +38,7 @@
   padding: 0.55rem 0;
 }
 
-.utility-link span {
+.utility-link > span[aria-hidden] {
   margin-left: 0.3rem;
   font-size: 1.15em;
 }
@@ -590,7 +590,7 @@
   font-size: 0.78rem;
 }
 
-.graph-legend span {
+.graph-legend > span {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;

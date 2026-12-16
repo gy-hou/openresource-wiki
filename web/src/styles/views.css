@@ -4,12 +4,24 @@
 .cosmos-hero {
   position: relative;
   z-index: 1;
-  overflow: hidden;
-  min-height: clamp(470px, 78svh, 760px);
-  display: grid;
-  place-items: center;
-  padding: clamp(28px, 5vh, 56px) 20px clamp(26px, 4.5vh, 48px);
+  min-height: calc(100vh - var(--mast-height) - 1px);
+  min-height: calc(100svh - var(--mast-height) - 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(20px, 3.5svh, 42px) 20px clamp(16px, 2.6svh, 28px);
   background: var(--bg-canvas);
+}
+
+.cosmos-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 136px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--bg-canvas) 0%, rgba(3, 3, 3, 0) 100%);
 }
 
 :root[data-theme='paper'] .cosmos-hero {
@@ -20,30 +32,47 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
 .cosmos-hero-stars {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: center 42%;
-  opacity: 0.92;
   display: block;
+}
+
+.cosmos-hero-stars-upper {
+  object-position: center 16%;
+}
+
+.cosmos-hero-stars-lower {
+  object-position: center 78%;
+  -webkit-mask-image: linear-gradient(173deg, transparent 38%, rgb(0 0 0) 59%);
+  mask-image: linear-gradient(173deg, transparent 38%, rgb(0 0 0) 59%);
 }
 
 .cosmos-hero-vignette {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 44%, rgba(3, 3, 3, 0) 18%, rgba(3, 3, 3, 0.42) 66%, rgba(3, 3, 3, 0.86) 100%),
-    linear-gradient(180deg, rgba(3, 3, 3, 0.38) 0%, rgba(3, 3, 3, 0) 20%, rgba(3, 3, 3, 0.16) 72%, var(--bg-canvas) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(3, 3, 3, 0.22) 0%,
+    rgba(3, 3, 3, 0) 6%,
+    rgba(3, 3, 3, 0) 82%,
+    rgba(3, 3, 3, 0.68) 93%,
+    var(--bg-canvas) 100%
+  );
 }
 
 .cosmos-hero-stage {
   position: relative;
   z-index: 1;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -52,27 +81,53 @@
   max-width: 760px;
 }
 
+.cosmos-hero-stage::before {
+  content: '';
+  flex: 0.72;
+  min-height: 8px;
+}
+
+.cosmos-hero-stage::after {
+  content: '';
+  flex: 0.28;
+  min-height: 4px;
+}
+
 .cosmos-hero-planet {
-  width: clamp(236px, 38vw, 448px);
+  width: clamp(236px, min(42vw, 53svh), 492px);
   height: auto;
   aspect-ratio: 1 / 1;
   display: block;
-  select: none;
   user-select: none;
 }
 
 .cosmos-hero-motto {
-  margin: clamp(8px, 1.8vh, 18px) 0 0;
+  margin: clamp(12px, 2.4svh, 26px) 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.18rem, 2.05vw, 1.68rem);
+  font-size: clamp(1.12rem, 1.95vw, 1.62rem);
   font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.12em;
+  line-height: 1.55;
+  letter-spacing: 0.1em;
   color: var(--fg-heading);
+  text-shadow: 0 1px 14px rgba(3, 3, 3, 0.9), 0 0 5px rgba(3, 3, 3, 0.82);
+  text-wrap: balance;
+}
+
+.motto-clause {
+  display: inline-block;
+}
+
+.cosmos-hero-motto-en {
+  max-width: 39rem;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Georgia", var(--font-display);
+  font-size: clamp(1.04rem, 1.68vw, 1.44rem);
+  font-weight: 400;
+  line-height: 1.52;
+  letter-spacing: 0.035em;
 }
 
 .cosmos-hero-cue {
-  margin-top: clamp(14px, 2.2vh, 24px);
+  margin-top: clamp(16px, 3.6svh, 38px);
   width: 44px;
   height: 44px;
   display: grid;
@@ -214,7 +269,7 @@
 .view-section-heading > a,
 .view-card-foot a,
 .view-rail-more,
-.mobile-network span,
+.mobile-network > span,
 .reader-actions a,
 .reader-share button {
   display: inline-flex;
@@ -234,7 +289,7 @@
 .view-card-foot svg,
 .view-rail-more svg,
 .reader-actions svg,
-.mobile-network span svg {
+.mobile-network > span svg {
   width: 0.9em;
   height: 0.9em;
 }
@@ -636,7 +691,7 @@
 
 .cosmos-brand-note {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.85rem;
   margin-top: 0.5rem;
 }
@@ -646,17 +701,31 @@
 }
 
 .cosmos-brand-note img {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   flex: none;
+  margin-top: 0.1rem;
 }
 
-.cosmos-brand-note p {
+.cosmos-brand-creed {
+  min-width: 0;
+}
+
+.cosmos-brand-note p.cosmos-creed-zh {
   margin: 0;
   font-family: var(--font-reading);
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--fg-primary);
+}
+
+.cosmos-brand-note p.cosmos-creed-en {
+  margin: 0;
+  font-family: "Iowan Old Style", "Georgia", var(--font-display);
   font-size: 0.84rem;
-  line-height: 1.65;
-  color: var(--fg-secondary);
+  line-height: 1.58;
+  letter-spacing: 0.02em;
+  color: var(--fg-primary);
 }
 
 .view-text-links li {
@@ -793,7 +862,7 @@
   max-width: 11rem;
 }
 
-.archive-select span {
+.archive-select > span {
   font-size: 0.72rem;
   color: var(--fg-muted);
   white-space: nowrap;
@@ -931,7 +1000,7 @@
   color: var(--fg-heading);
 }
 
-.topic-group h2 span {
+.topic-group h2 > span:last-child {
   color: var(--fg-muted);
   font-size: 0.78rem;
   font-weight: 400;
@@ -952,7 +1021,7 @@
   font-size: 0.93rem;
 }
 
-.topic-group li span {
+.topic-group li > span {
   color: var(--fg-muted);
   font-size: 0.75rem;
   white-space: nowrap;
@@ -980,7 +1049,7 @@
   color: var(--fg-primary);
 }
 
-.view-crumb span:last-child {
+.view-crumb > span:last-child {
   color: var(--link);
 }
 
@@ -1429,15 +1498,27 @@
 /* ===== Responsive Breakpoints (shared with tailwind-theme.mjs) ===== */
 @media (max-width: 767.98px) {
   .cosmos-hero {
-    min-height: clamp(390px, 64svh, 540px);
-    padding: 20px 18px 24px;
+    min-height: calc(100vh - var(--mast-height) - 1px);
+    min-height: calc(100svh - var(--mast-height) - 1px);
+    padding: 18px 18px 20px;
+  }
+  .cosmos-hero-stage::before {
+    flex: 0.56;
+  }
+  .cosmos-hero-stage::after {
+    flex: 0.44;
   }
   .cosmos-hero-planet {
-    width: min(72vw, 296px);
+    width: min(76vw, 45svh, 316px);
   }
   .cosmos-hero-motto {
-    font-size: 1.12rem;
-    letter-spacing: 0.08em;
+    font-size: 1.08rem;
+    letter-spacing: 0.06em;
+  }
+  .cosmos-hero-motto-en {
+    font-size: 0.96rem;
+    letter-spacing: 0.025em;
+    max-width: 22rem;
   }
   .home-intro {
     border: 0;
@@ -1471,7 +1552,7 @@
     font-family: var(--font-display);
     font-weight: 500;
   }
-  .mobile-network span {
+  .mobile-network > span {
     margin-left: auto;
     font-size: 0.82rem;
   }
@@ -1535,7 +1616,7 @@
   .archive-select {
     max-width: 45%;
   }
-  .archive-select span {
+  .archive-select > span {
     display: none;
   }
   .compact-cards {

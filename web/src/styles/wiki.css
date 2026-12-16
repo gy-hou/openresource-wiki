@@ -17,6 +17,7 @@ html {
   background: var(--bg-canvas);
   color: var(--fg-primary);
   font-family: var(--font-body);
+  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--mast-height) + 18px);
   -webkit-text-size-adjust: 100%;
 }
@@ -48,7 +49,7 @@ body {
       ),
       url('../assets/brand/universe-background.webp');
     background-size: 100% 100%, cover;
-    background-position: center, center top;
+    background-position: center, center 48%;
     background-repeat: no-repeat;
     opacity: 0.72;
   }
@@ -101,6 +102,20 @@ img {
 }
 
 [hidden] {
+  display: none !important;
+}
+
+/* Two-way language mode (`en` default, switchable to `zh` — never shown simultaneously) */
+.bilingual-sep,
+.bilingual-inline-sep {
+  display: none !important;
+}
+
+:root:not([data-lang='zh']) .lang-zh {
+  display: none !important;
+}
+
+:root[data-lang='zh'] .lang-en {
   display: none !important;
 }
 
@@ -289,8 +304,9 @@ img {
   color: var(--fg-muted);
 }
 
-/* Theme switcher (Desktop & Mobile) */
-.theme-switch {
+/* Theme & Language switchers (Desktop) */
+.theme-switch,
+.lang-switch {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--control-border);
@@ -300,11 +316,13 @@ img {
   gap: 2px;
 }
 
-:root[data-theme='paper'] .theme-switch {
+:root[data-theme='paper'] .theme-switch,
+:root[data-theme='paper'] .lang-switch {
   border-radius: 6px;
 }
 
-.theme-switch button {
+.theme-switch button,
+.lang-switch button {
   border: 0;
   background: transparent;
   color: var(--fg-muted);
@@ -318,15 +336,18 @@ img {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-:root[data-theme='paper'] .theme-switch button {
+:root[data-theme='paper'] .theme-switch button,
+:root[data-theme='paper'] .lang-switch button {
   border-radius: 4px;
 }
 
-.theme-switch button:hover {
+.theme-switch button:hover,
+.lang-switch button:hover {
   color: var(--fg-primary);
 }
 
-.theme-switch button[aria-pressed='true'] {
+.theme-switch button[aria-pressed='true'],
+.lang-switch button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--accent-fg);
 }
@@ -485,7 +506,7 @@ img {
   font-family: var(--font-display);
 }
 
-.mobile-author-copy span {
+.mobile-author-copy > span {
   font-size: 12px;
   color: var(--fg-muted);
 }
@@ -764,13 +785,13 @@ img {
   color: var(--accent);
 }
 
-.chapter-list a span:first-child {
+.chapter-list a > span:first-child {
   font: 11px var(--font-mono);
   color: var(--fg-muted);
 }
 
 .chapter-list a[aria-current],
-.chapter-list a[aria-current] span:first-child {
+.chapter-list a[aria-current] > span:first-child {
   color: var(--accent);
   font-weight: 600;
 }
@@ -841,7 +862,16 @@ img {
   }
   .mast-inner {
     gap: 12px;
-    padding-inline: 20px;
+    padding-inline: 18px;
+  }
+  .top-nav {
+    gap: clamp(10px, 1.3vw, 20px);
+  }
+  .mast-actions {
+    gap: 7px;
+  }
+  .quick-search {
+    width: auto;
   }
   .quick-search kbd {
     display: none;
@@ -851,33 +881,45 @@ img {
 @media (max-width: 1023.98px) {
   .mast-inner {
     grid-template-columns: auto 1fr auto;
-    gap: 10px;
-    padding-inline: 16px;
+    gap: 8px;
+    padding-inline: 12px;
   }
   .wordmark {
-    font-size: 18px;
-    gap: 8px;
+    font-size: 16px;
+    gap: 6px;
   }
   .wordmark svg,
   .wordmark .brand-mark-cosmos {
-    width: 28px;
-    height: 28px;
+    width: 25px;
+    height: 25px;
   }
   .top-nav {
     justify-content: center;
-    gap: clamp(8px, 1.4vw, 16px);
+    gap: clamp(6px, 1.1vw, 14px);
   }
-  .top-nav a {
-    font-size: 14px;
+  .top-nav a,
+  :root[data-theme='cosmos'] .top-nav a {
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    padding: 0 2px;
   }
-  .quick-search span,
+  .mast-actions {
+    gap: 6px;
+  }
+  .theme-switch button,
+  .lang-switch button {
+    font-size: 11px;
+    min-height: 26px;
+    padding: 0 7px;
+  }
+  .quick-search > span,
   .mast-rss {
     display: none;
   }
   .quick-search {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
     justify-content: center;
   }
@@ -931,7 +973,7 @@ img {
     font-family: var(--font-reading);
     font-size: 15px;
   }
-  .mobile-toc summary span {
+  .mobile-toc summary > span {
     flex: 1;
     min-width: 0;
     white-space: nowrap;
@@ -975,7 +1017,7 @@ img {
     font-weight: 500;
     font-size: 15px;
   }
-  .mobile-graph span {
+  .mobile-graph > span {
     margin-left: auto;
     color: var(--fg-secondary);
   }
@@ -992,7 +1034,8 @@ img {
     padding: 0 16px;
   }
   .top-nav,
-  .theme-switch {
+  .theme-switch,
+  .lang-switch {
     display: none;
   }
   .mast-actions {
@@ -1020,6 +1063,53 @@ img {
     padding: 22px 20px 44px;
     max-width: 100%;
   }
+  .back-to-top {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  right: clamp(16px, 2.2vw, 28px);
+  bottom: calc(clamp(16px, 2.4vh, 28px) + env(safe-area-inset-bottom, 0px));
+  z-index: 18;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--control-border);
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--fg-secondary);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.back-to-top[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  color: var(--accent);
+  border-color: var(--control-border-hover);
+  background: var(--bg-surface);
+  transform: translateY(-2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1041,7 +1131,8 @@ img {
   .mobile-graph,
   .site-foot,
   .wiki-discussion,
-  .cosmos-hero {
+  .cosmos-hero,
+  .back-to-top {
     display: none;
   }
   .wiki-grid {

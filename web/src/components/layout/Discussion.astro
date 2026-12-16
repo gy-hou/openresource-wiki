@@ -1,6 +1,11 @@
 <details id="__comments" class="wiki-discussion">
-  <summary>文章讨论</summary>
-  <div data-discussion><a href="https://github.com/gy-hou/openresource-wiki/discussions">在 GitHub 查看讨论 ↗</a></div>
+  <summary><span class="lang-zh">文章讨论</span><span class="lang-en" lang="en">Discussion</span></summary>
+  <div data-discussion>
+    <a href="https://github.com/gy-hou/openresource-wiki/discussions">
+      <span class="lang-zh">在 GitHub 查看讨论 ↗</span>
+      <span class="lang-en" lang="en">View Discussion on GitHub ↗</span>
+    </a>
+  </div>
 </details>
 <script>
   document.querySelectorAll<HTMLDetailsElement>('.wiki-discussion').forEach(details => {
@@ -8,12 +13,13 @@
       if (!details.open || details.dataset.loaded) return;
       details.dataset.loaded = 'true';
       const theme = document.documentElement.dataset.theme === 'paper' ? 'light' : 'noborder_dark';
+      const lang = document.documentElement.dataset.lang === 'zh' ? 'zh-CN' : 'en';
       const script = document.createElement('script');
       script.src = 'https://giscus.app/client.js';
       Object.assign(script.dataset, {
         repo: 'gy-hou/openresource-wiki', repoId: 'R_kgDOR8Bk-Q', category: 'Announcements',
         categoryId: 'DIC_kwDOR8Bk-c4C6SaR', mapping: 'pathname', strict: '0',
-        reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'bottom', theme, lang: 'zh-CN',
+        reactionsEnabled: '1', emitMetadata: '0', inputPosition: 'bottom', theme, lang,
       });
       script.crossOrigin = 'anonymous';
       script.async = true;

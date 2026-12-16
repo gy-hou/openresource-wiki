@@ -58,8 +58,9 @@ export function networkOverview(graph: Network) {
   return { groups, edges: graph.edges.filter((e) => keys.has(e.source) && keys.has(e.target)) };
 }
 
-export function shortLabel(node: WikiNode, length = 12) {
-  const title = node.title.replace(/^[《「“]+/, '');
+export function shortLabel(node: WikiNode, length = 12, lang: 'en' | 'zh' = 'zh') {
+  const rawTitle = lang === 'en' && node.titleEn ? node.titleEn : node.title;
+  const title = rawTitle.replace(/^[《「“"]+/, '');
   let used = 0;
   let label = '';
   for (const char of title) {

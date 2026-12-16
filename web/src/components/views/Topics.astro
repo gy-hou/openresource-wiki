@@ -1,4 +1,5 @@
 ---
+import { TYPE_LABELS_EN, isSameTerm, translateTag } from '../../config/i18n';
 import { url } from '../../lib/paths';
 import { type Entry, labels, tagAnchor } from './content';
 interface Props {
@@ -30,42 +31,85 @@ const anchors = new Map(
 
 <section data-topics>
   <header class="view-page-head">
-    <p class="view-kicker">内容索引</p><h1>主题标签</h1><p>沿着一个主题，跨栏目阅读。</p>
+    <p class="view-kicker">
+      <span class="lang-zh">内容索引</span>
+      <span class="lang-en" lang="en">Content Index</span>
+    </p>
+    <h1>
+      <span class="lang-zh">主题标签</span>
+      <span class="lang-en" lang="en">Topics</span>
+    </h1>
+    <p>
+      <span class="lang-zh">沿着一个主题，跨栏目阅读。</span>
+      <span class="lang-en" lang="en">Follow a single topic across articles, projects, ideas, and tools.</span>
+    </p>
   </header>
   <div class="topic-controls">
     <label class="archive-select"
-      ><span>按主题浏览</span><select data-topic-picker
-        ><option value="">全部主题</option>{
-          sorted.map((tag) => (
-            <option value={tag}>
-              {tag}（{tags.get(tag)!.length}）
-            </option>
-          ))
+      ><span><span class="lang-zh">按主题浏览</span><span class="lang-en" lang="en">Topic</span></span><select
+        data-topic-picker
+        ><option value="" data-label-zh="全部主题" data-label-en="All Topics">All Topics</option>{
+          sorted.map((tag) => {
+            const count = tags.get(tag)!.length;
+            const en = translateTag(tag);
+            return (
+              <option
+                value={tag}
+                data-label-zh={`${tag}（${count}）`}
+                data-label-en={`${en} (${count})`}
+              >
+                {en} ({count})
+              </option>
+            );
+          })
         }</select
       ></label
-    ><a data-all-topics hidden href={url('/tags/')}>显示全部</a>
+    ><a data-all-topics hidden href={url('/tags/')}>
+      <span class="lang-zh">显示全部</span>
+      <span class="lang-en" lang="en">Show All</span>
+    </a>
   </div>
   <div class="topic-groups">
     {
-      sorted.map((tag) => (
-        <section class="topic-group" data-topic={tag}>
-          <h2 id={anchors.get(tag)}>
-            {tag}
-            <span>{tags.get(tag)!.length}</span>
-          </h2>
-          <ul>
-            {tags.get(tag)!.map((e) => (
-              <li>
-                <span>{e.data.type === 'page' ? '栏目' : labels[e.data.type]}</span>
-                <a href={url(e.data.route)}>{e.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
+      sorted.map((tag) => {
+        const en = translateTag(tag);
+        const same = isSameTerm(tag, en);
+        return (
+          <section class="topic-group" data-topic={tag}>
+            <h2 id={anchors.get(tag)}>
+              {same ? (
+                tag
+              ) : (
+                <>
+                  <span class="lang-zh">{tag}</span>
+                  <span class="lang-en" lang="en">{en}</span>
+                </>
+              )}
+              <span>{tags.get(tag)!.length}</span>
+            </h2>
+            <ul>
+              {tags.get(tag)!.map((e) => (
+                <li>
+                  <span>
+                    <span class="lang-zh">{e.data.type === 'page' ? '栏目' : labels[e.data.type]}</span>
+                    <span class="lang-en" lang="en">{TYPE_LABELS_EN[e.data.type]}</span>
+                  </span>
+                  <a href={url(e.data.route)}>
+                    <span class="lang-zh">{e.data.title}</span>
+                    <span class="lang-en" lang="en">{e.data.titleEn || e.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
     }
   </div>
-  <p data-no-topics hidden>没有找到这个主题。</p>
+  <p data-no-topics hidden>
+    <span class="lang-zh">没有找到这个主题。</span>
+    <span class="lang-en" lang="en">Topic not found.</span>
+  </p>
   <slot />
 </section>
 <script>

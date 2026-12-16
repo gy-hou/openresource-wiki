@@ -1,10 +1,16 @@
 ---
+import { TYPE_LABELS_EN } from '../../config/i18n';
 import { typeLabels } from '../../lib/network-model';
 import { url } from '../../lib/paths';
 import './explore.css';
 ---
 <div id="wiki-search" data-index={url('/data/search.json')} data-home={url('/')}>
-  <header class="explore-header"><h1>搜索</h1><a id="search-close" class="utility-link" href={url('/')} aria-label="关闭搜索并返回">关闭 <span aria-hidden="true">×</span></a></header>
+  <header class="explore-header">
+    <h1><span class="lang-zh">搜索</span><span class="lang-en" lang="en">Search</span></h1>
+    <a id="search-close" class="utility-link" href={url('/')} aria-label="Close search and return">
+      <span class="lang-zh">关闭</span><span class="lang-en" lang="en">Close</span> <span aria-hidden="true">×</span>
+    </a>
+  </header>
   <script is:inline>
     // The return control works as soon as the reader can see the search page.
     (() => {
@@ -31,17 +37,42 @@ import './explore.css';
   <form id="search-form" role="search" action={url('/search/')}>
     <label class="explore-field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
-      <input id="search-query" name="q" type="search" aria-label="搜索内容" placeholder="查找标题、主题或正文…" enterkeyhint="search" autocomplete="off"/>
-      <button type="button" id="search-clear" class="icon-button" aria-label="清除搜索" hidden>×</button>
+      <input
+        id="search-query"
+        name="q"
+        type="search"
+        aria-label="Search wiki"
+        data-aria-zh="搜索内容"
+        data-aria-en="Search wiki"
+        placeholder="Search titles, topics, or full text…"
+        data-placeholder-zh="查找标题、主题或正文…"
+        data-placeholder-en="Search titles, topics, or full text…"
+        enterkeyhint="search"
+        autocomplete="off"
+      />
+      <button type="button" id="search-clear" class="icon-button" aria-label="Clear search" hidden>×</button>
     </label>
-    <div class="explore-tabs" role="group" aria-label="按内容类型筛选">
-      {[['', '全部'], ...Object.entries(typeLabels)].map(([key,label]) => <button type="button" data-type={key} aria-pressed={key === ''}>{label}</button>)}
+    <div class="explore-tabs" role="group" aria-label="Filter by content type">
+      {[['', '全部'], ...Object.entries(typeLabels)].map(([key,label]) => (
+        <button type="button" data-type={key} aria-pressed={key === ''}>
+          {key === '' ? (
+            <><span class="lang-zh">全部</span><span class="lang-en" lang="en">All</span></>
+          ) : (
+            <><span class="lang-zh">{label}</span><span class="lang-en" lang="en">{TYPE_LABELS_EN[key]}s</span></>
+          )}
+        </button>
+      ))}
     </div>
   </form>
-  <h2 id="search-status" class="result-heading" aria-live="polite">输入关键词搜索</h2>
+  <h2 id="search-status" class="result-heading" aria-live="polite">Type keywords to search</h2>
   <div id="search-results"></div>
-  <p id="search-hint" class="explore-note">可以搜索中文短词、项目名称或正文中的一句话。</p>
-  <noscript><p>站内搜索需要 JavaScript。你也可以<a href={url('/blog/')}>浏览文章归档</a>。</p></noscript>
+  <p id="search-hint" class="explore-note">Search by English or Chinese keywords, project names, or any phrase in the text.</p>
+  <noscript>
+    <p>
+      <span class="lang-zh">站内搜索需要 JavaScript。你也可以<a href={url('/blog/')}>浏览文章归档</a>。</span>
+      <span class="lang-en" lang="en">Search requires JavaScript. You can also <a href={url('/blog/')}>browse the article archive</a>.</span>
+    </p>
+  </noscript>
 </div>
 <script>
   import { initSearch } from './search-client';

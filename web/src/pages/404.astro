@@ -7,31 +7,36 @@ const { entries } = await getWiki();
 const entry = entries.find((e) => e.data.route === '/404/');
 ---
 
-<WikiLayout title="页面走丢了" canonicalPath="/404/" wide>
+<WikiLayout title="页面走丢了" titleEn="Page Not Found" canonicalPath="/404/" wide>
   <section class="not-found-stage">
     <header class="view-page-head">
       <p class="not-found-code">404</p>
-      <h1 id="404">这一页，还没有被点亮。</h1>
-      <p>{entry?.data.summary || '页面走丢了，链接可能已经变化，也可能只是暂时迷了路。'}</p>
+      <h1 id="404">
+        <span class="lang-zh">这一页，还没有被点亮。</span>
+        <span class="lang-en heading-block-en" lang="en">This Page Has Not Been Lit Yet.</span>
+      </h1>
+      <p class="lang-zh">{entry?.data.summary || '页面走丢了，链接可能已经变化，也可能只是暂时迷了路。'}</p>
+      <p class="lang-en lead-block-en" lang="en">{entry?.data.summaryEn || 'The link may have moved, or it may simply be temporarily lost in space.'}</p>
     </header>
     <div class="reader-actions">
-      <a href={url('/')}>回到首页</a>
-      <a href={url('/search/')}>搜索内容</a>
+      <a href={url('/')}><span class="lang-zh">回到首页</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Back Home</span></a>
+      <a href={url('/search/')}><span class="lang-zh">搜索内容</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Search Wiki</span></a>
     </div>
     <div class="not-found-shortcuts">
-      <p>也许你想找</p>
-      <nav class="not-found-links" aria-label="常用入口">
-        <a href={url('/blog/')}>最近文章</a>
+      <p><span class="lang-zh">也许你想找</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Explore Instead</span></p>
+      <nav class="not-found-links" aria-label="常用入口 / Common destinations">
+        <a href={url('/blog/')}><span class="lang-zh">最近文章</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Articles</span></a>
         <span aria-hidden="true">/</span>
-        <a href={url('/projects/')}>项目</a>
+        <a href={url('/projects/')}><span class="lang-zh">项目</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Projects</span></a>
         <span aria-hidden="true">/</span>
-        <a href={url('/graph/')}>知识网络</a>
+        <a href={url('/graph/')}><span class="lang-zh">知识网络</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Graph</span></a>
         <span aria-hidden="true">/</span>
-        <a href={url('/tags/')}>主题标签</a>
+        <a href={url('/tags/')}><span class="lang-zh">主题标签</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">Topics</span></a>
       </nav>
     </div>
     <p class="error-help">
-      如发现站内旧地址失效，欢迎前往 <a href="https://github.com/gy-hou/openresource-wiki/issues">GitHub Issues</a> 反馈。
+      <span class="lang-zh">如发现站内旧地址失效，欢迎前往 <a href="https://github.com/gy-hou/openresource-wiki/issues">GitHub Issues</a> 反馈。</span>
+      <span class="lang-en block-en" lang="en">If an old link is broken, feel free to report it on <a href="https://github.com/gy-hou/openresource-wiki/issues">GitHub Issues</a>.</span>
     </p>
   </section>
 </WikiLayout>

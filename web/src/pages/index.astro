@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import WikiLayout from '../layouts/WikiLayout.astro';
+import { translateCategory } from '../config/i18n';
 import { getWiki } from '../lib/wiki';
 import { url } from '../lib/paths';
 import { dateString, ordered } from '../components/views/content';
@@ -20,11 +21,24 @@ const heroBg = heroBgAsset.src;
 const heroMark = url('/assets/brand/guangyu-g-b.svg');
 ---
 
-<WikiLayout title="首页" section="home">
-  <section slot="hero" class="cosmos-hero" aria-label="站点视觉导言">
+<WikiLayout
+  title="首页"
+  titleEn="Home"
+  descriptionEn="A living research & engineering notebook by Guangyu Hou — projects built, questions explored, and reusable AI tools."
+  section="home"
+>
+  <section slot="hero" class="cosmos-hero" aria-label="Visual introduction">
     <div class="cosmos-hero-backdrop" aria-hidden="true">
       <img
-        class="cosmos-hero-stars"
+        class="cosmos-hero-stars cosmos-hero-stars-upper"
+        src={heroBg}
+        width="1254"
+        height="1254"
+        alt=""
+        fetchpriority="high"
+      />
+      <img
+        class="cosmos-hero-stars cosmos-hero-stars-lower"
         src={heroBg}
         width="1254"
         height="1254"
@@ -43,8 +57,13 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
         aria-hidden="true"
         fetchpriority="high"
       />
-      <p class="cosmos-hero-motto">写代码，做研究，记录过程。</p>
-      <a class="cosmos-hero-cue" href="#home-content" aria-label="向下浏览首页内容">
+      <p class="cosmos-hero-motto lang-zh">
+        <span class="motto-clause">追寻真理，向光而行；</span><span class="motto-clause">仰望星河，常怀谦卑。</span>
+      </p>
+      <p class="cosmos-hero-motto cosmos-hero-motto-en lang-en" lang="en">
+        Seek truth. Pursue light. Embrace the unknown. Remain humble before the cosmos.
+      </p>
+      <a class="cosmos-hero-cue" href="#home-content" aria-label="Scroll to content">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -53,12 +72,21 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
   </section>
 
   <header id="home-content" class="home-intro">
-    <p class="view-kicker">我的中文博客</p>
-    <h1>做过的项目，<br />想过的问题。</h1>
-    <p class="home-lead">记录研究、实践和灵感，<br />把有用的经验留在这里。</p>
+    <p class="view-kicker">
+      <span class="lang-zh">我的博客与知识库</span>
+      <span class="lang-en" lang="en">Research & Engineering Notebook</span>
+    </p>
+    <h1>
+      <span class="lang-zh">做过的项目，<br />想过的问题。</span>
+      <span class="lang-en" lang="en">Projects Built,<br />Questions Explored.</span>
+    </h1>
+    <p class="home-lead">
+      <span class="lang-zh">记录研究、实践和灵感，把有用的经验留在这里。</span>
+      <span class="lang-en" lang="en">Documenting research, engineering practice, and evolving ideas worth sharing.</span>
+    </p>
   </header>
   <a href={url('/graph/')} class="mobile-network">
-    <Glyph name="network" /><strong>知识网络</strong><span>查看 <Glyph name="arrow" /></span>
+    <Glyph name="network" /><strong><span class="lang-zh">知识网络</span><span class="lang-en" lang="en">Knowledge Graph</span></strong><span><span class="lang-zh">查看</span><span class="lang-en" lang="en">Open</span> <Glyph name="arrow" /></span>
   </a>
   {
     articles.length > 0 && (
@@ -67,10 +95,11 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
           <>
             <h2 id="最近更新">
               <span id="_3" />
-              最近写下
+              <span class="lang-zh">最近写下</span>
+              <span class="lang-en section-head-en" lang="en">Recent Writing</span>
             </h2>
             <a href={url('/blog/')}>
-              全部文章 <Glyph name="arrow" />
+              <span class="lang-zh">全部文章</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">All Articles</span> <Glyph name="arrow" />
             </a>
           </>
         </div>
@@ -79,16 +108,24 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
             <article class="home-note">
               <div class="view-meta">
                 {d.category && (
-                  <a href={url('/blog/') + '?category=' + encodeURIComponent(d.category)}>{d.category}</a>
+                  <a href={url('/blog/') + '?category=' + encodeURIComponent(d.category)}>
+                    <span class="lang-zh">{d.category}</span>
+                    <span class="bilingual-inline-sep"> · </span>
+                    <span class="lang-en" lang="en">{translateCategory(d.category)}</span>
+                  </a>
                 )}
                 {d.pubDate && (
                   <time datetime={dateString(d.pubDate)}>{dateString(d.pubDate).replaceAll('-', '.')}</time>
                 )}
               </div>
               <h3>
-                <a href={url(d.route)}>{d.title}</a>
+                <a href={url(d.route)}>
+                  <span class="lang-zh">{d.title}</span>
+                  {d.titleEn && <span class="lang-en entry-title-en" lang="en">{d.titleEn}</span>}
+                </a>
               </h3>
-              <p>{d.summary}</p>
+              <p class="lang-zh">{d.summary}</p>
+              {d.summaryEn && <p class="lang-en entry-summary-en" lang="en">{d.summaryEn}</p>}
               <TagLinks tags={d.tags.slice(0, 2)} />
             </article>
           ))}
@@ -101,9 +138,12 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
       <section class="home-section">
         <div class="view-section-heading">
           <>
-            <h2>项目记录</h2>
+            <h2>
+              <span class="lang-zh">项目记录</span>
+              <span class="lang-en section-head-en" lang="en">Projects</span>
+            </h2>
             <a href={url('/projects/')}>
-              查看项目 <Glyph name="arrow" />
+              <span class="lang-zh">查看项目</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">All Projects</span> <Glyph name="arrow" />
             </a>
           </>
         </div>
@@ -120,16 +160,22 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
       <section class="home-section mobile-ideas">
         <div class="view-section-heading">
           <>
-            <h2>想法手记</h2>
+            <h2>
+              <span class="lang-zh">想法手记</span>
+              <span class="lang-en section-head-en" lang="en">Ideas & Notes</span>
+            </h2>
             <a href={url('/ideas/')}>
-              全部想法 <Glyph name="arrow" />
+              <span class="lang-zh">全部想法</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">All Ideas</span> <Glyph name="arrow" />
             </a>
           </>
         </div>
         <ul class="view-text-links">
           {ideas.map(({ data: d }) => (
             <li>
-              <a href={url(d.route)}>{d.title}</a>
+              <a href={url(d.route)}>
+                <span class="lang-zh">{d.title}</span>
+                {d.titleEn && <span class="lang-en rail-item-en" lang="en">{d.titleEn}</span>}
+              </a>
             </li>
           ))}
         </ul>
@@ -148,11 +194,16 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
       ideas.length > 0 && (
         <section class="view-rail-box">
           <>
-            <h2>想法手记</h2>
+            <h2><span class="lang-zh">想法手记</span><span class="lang-en rail-head-en" lang="en">Ideas & Notes</span></h2>
             <ul>
               {ideas.map(({ data: d }) => (
                 <li>
-                  <a href={url(d.route)}>{d.title}</a>
+                  <a href={url(d.route)}>
+                    <span>
+                      <span class="lang-zh">{d.title}</span>
+                      {d.titleEn && <span class="lang-en rail-item-en" lang="en">{d.titleEn}</span>}
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -161,9 +212,12 @@ const heroMark = url('/assets/brand/guangyu-g-b.svg');
       )
     }
     <section class="view-rail-box">
-      <h2>关于这个博客</h2><p>记录我做过的项目、正在思考的问题，以及值得分享的工具和经验。</p><a
-        class="view-rail-more"
-        href={url('/about/')}>关于我 <Glyph name="arrow" /></a>
+      <h2><span class="lang-zh">关于这个博客</span><span class="lang-en rail-head-en" lang="en">About This Wiki</span></h2>
+      <p class="lang-zh">记录我做过的项目、正在思考的问题，以及值得分享的工具和经验。</p>
+      <p class="lang-en rail-copy-en" lang="en">A living notebook of projects I have built, questions I am exploring, and reusable tools & research notes.</p>
+      <a class="view-rail-more" href={url('/about/')}>
+        <span class="lang-zh">关于我</span><span class="bilingual-inline-sep"> · </span><span class="lang-en" lang="en">About Me</span> <Glyph name="arrow" />
+      </a>
     </section>
   </Fragment>
 </WikiLayout>

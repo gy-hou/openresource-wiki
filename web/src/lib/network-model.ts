@@ -1,3 +1,5 @@
+import { translateCategory, translateTag } from '../config/i18n';
+
 export const typeLabels = {
   article: '文章',
   project: '项目',
@@ -10,8 +12,10 @@ export type WikiNode = {
   key: string;
   type: WikiType;
   title: string;
+  titleEn?: string;
   route: string;
   summary: string;
+  summaryEn?: string;
   category?: string;
   tags: string[];
 };
@@ -47,7 +51,20 @@ export function filterNetwork(graph: Network, query = '', type = '', tag = ''): 
     (n) =>
       (!type || n.type === type) &&
       (!tag || n.tags.includes(tag)) &&
-      (!q || [n.title, n.category, ...n.tags].join(' ').normalize('NFKC').toLowerCase().includes(q)),
+      (!q ||
+        [
+          n.title,
+          n.titleEn,
+          n.category,
+          translateCategory(n.category),
+          ...n.tags,
+          ...n.tags.map(translateTag),
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .normalize('NFKC')
+          .toLowerCase()
+          .includes(q)),
   );
   const keys = new Set(nodes.map((n) => n.key));
   return { nodes, edges: graph.edges.filter((e) => keys.has(e.source) && keys.has(e.target)) };

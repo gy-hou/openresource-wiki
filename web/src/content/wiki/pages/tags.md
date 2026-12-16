@@ -3,7 +3,9 @@ key: tags
 type: page
 route: /tags/
 title: 标签
+titleEn: "Tags"
 summary: 按标签聚合浏览全站内容，适合按主题快速定位相关文章、提示词、技能与项目。
+summaryEn: "Browse all site content by tag to quickly locate related articles, prompts, skills, and projects by topic."
 tags: []
 source: tags.md
 legacyLinks:
@@ -171,4 +173,13 @@ legacyLinks:
   title: 验收机制
 ---
 
+<div class="bi-zh lang-zh">
+
 [文章](../blog/) · [工具库](../toolbox/)
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+[Articles](../blog/) · [Toolbox](../toolbox/)
+
+</div>

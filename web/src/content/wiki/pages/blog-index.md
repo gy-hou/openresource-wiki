@@ -3,7 +3,9 @@ key: blog-index
 type: page
 route: /blog/
 title: 文章
+titleEn: "Articles"
 summary: 聚焦 AI、智能体、研究工具与工程实践，持续发布可复用的中文方法论与实操记录。
+summaryEn: "Practical methodologies and hands-on field notes on AI, agents, research tooling, and engineering practice."
 tags: []
 source: blog/index.md
 legacyLinks:
@@ -36,9 +38,29 @@ legacyLinks:
   route: /blog/openclaw-harness-engineering/
 ---
 
+<div class="bi-zh lang-zh">
+
 聚焦 AI、智能体、研究工具与工程实践，持续发布可复用的中文方法论与实操记录。
 
+</div>
+<div class="bi-en lang-en" lang="en">
+
+Focusing on AI, intelligent agents, research tooling, and engineering practice, with reusable methodologies and hands-on field notes.
+
+</div>
+
+<div class="bi-zh lang-zh">
+
 导览：可从精品推荐开始，也可按分类或标签快速进入对应主题。
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+Guide: Start with featured picks, or jump straight into a topic by category or tag.
+
+</div>
+
+<div class="bi-zh lang-zh">
 
 - [精品推荐](openclaw-advanced/)
 - [标签](../tags/)
@@ -48,3 +70,17 @@ legacyLinks:
 - [热点解读](category/%E7%83%AD%E7%82%B9%E8%A7%A3%E8%AF%BB/)
 - [项目](category/%E9%A1%B9%E7%9B%AE/)
 - [2026](archive/2026/)
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+- [Featured Pick](openclaw-advanced/)
+- [Tags](../tags/)
+- [AI Tools](category/ai-%E5%B7%A5%E5%85%B7/)
+- [AI Engineering](category/ai-%E5%B7%A5%E7%A8%8B/)
+- [AI Observations](category/ai-%E8%A7%82%E5%AF%9F/)
+- [Trending Analysis](category/%E7%83%AD%E7%82%B9%E8%A7%A3%E8%AF%BB/)
+- [Projects](category/%E9%A1%B9%E7%9B%AE/)
+- [2026](archive/2026/)
+
+</div>

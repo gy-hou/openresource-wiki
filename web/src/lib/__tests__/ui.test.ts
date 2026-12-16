@@ -16,9 +16,13 @@ describe('Chinese site interface and dual-theme shell', () => {
     ]);
     expect(SITE_CONFIG.title).toBe('Open Resource Wiki');
   });
-  it('initializes theme before paint and provides both Cosmos and Paper controls', () => {
+  it('initializes theme and default English language before paint with switchable controls', () => {
     const layout = readFileSync('src/layouts/WikiLayout.astro','utf8');
+    expect(layout).toContain('data-lang="en"');
     expect(layout).toContain("localStorage.getItem('orw-theme')");
+    expect(layout).toContain("localStorage.getItem('orw-lang')");
+    expect(layout).toContain('data-lang-choice="en"');
+    expect(layout).toContain('data-lang-choice="zh"');
     expect(layout).toContain('data-theme-choice="cosmos"');
     expect(layout).toContain('data-theme-choice="paper"');
     expect(layout).toContain('>宇宙<');

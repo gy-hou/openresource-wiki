@@ -2,8 +2,10 @@
 key: index-blog-category-ai-工具
 type: page
 title: AI 工具 · 文章
+titleEn: "AI Tools · Articles"
 route: /blog/category/ai-工具/
 summary: 浏览AI 工具分类下的文章。
+summaryEn: "Browse articles in the AI Tools category."
 tags: []
 legacyLinks:
 - id: prompt-karpathy
@@ -25,4 +27,13 @@ legacyLinks:
 
 <span id="ai"></span>
 
+<div class="bi-zh lang-zh">
+
 [全部文章](../../)
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+[All Articles](../../)
+
+</div>

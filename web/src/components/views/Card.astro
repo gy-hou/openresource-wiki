@@ -1,5 +1,6 @@
 ---
 import type { Entry } from './content';
+import { translateCategory, translateStatus } from '../../config/i18n';
 import { url } from '../../lib/paths';
 import Glyph from './Glyph.astro';
 import ProjectArt from './ProjectArt.astro';
@@ -38,21 +39,39 @@ const icon = d.route.startsWith('/skills/')
       )
     }
     <div>
-      {kind === 'tool' && <span class="card-class">{d.category}</span>}
-      <h3><a href={url(d.route)}>{d.title}</a></h3>
-      <p>{d.summary}</p>
+      {kind === 'tool' && d.category && (
+        <span class="card-class">
+          <span class="lang-zh">{d.category}</span>
+          <span class="lang-en" lang="en">{translateCategory(d.category)}</span>
+        </span>
+      )}
+      <h3>
+        <a href={url(d.route)}>
+          <span class="lang-zh">{d.title}</span>
+          <span class="lang-en" lang="en">{d.titleEn || d.title}</span>
+        </a>
+      </h3>
+      <p class="lang-zh">{d.summary}</p>
+      <p class="lang-en" lang="en">{d.summaryEn || d.summary}</p>
     </div>
   </div>
   {
     !compact && (
       <div class="view-card-foot">
-        {kind === 'project' && d.status && <span class="card-status">{d.status}</span>}
+        {kind === 'project' && d.status && (
+          <span class="card-status">
+            <span class="lang-zh">{d.status}</span>
+            <span class="lang-en" lang="en">{translateStatus(d.status)}</span>
+          </span>
+        )}
         <a href={url(d.route)}>
-          {kind === 'project' ? '项目详情' : '查看用法'} <Glyph name="arrow" />
+          <span class="lang-zh">{kind === 'project' ? '项目详情' : '查看用法'}</span>
+          <span class="lang-en" lang="en">{kind === 'project' ? 'Details' : 'Open Guide'}</span> <Glyph name="arrow" />
         </a>
         {kind === 'project' && d.repo && (
           <a href={d.repo}>
-            源码 <Glyph name="arrow" />
+            <span class="lang-zh">源码</span>
+            <span class="lang-en" lang="en">Source</span> <Glyph name="arrow" />
           </a>
         )}
       </div>

@@ -1,6 +1,7 @@
 ---
 import type { Entry, Kind } from './content';
 import { kindForRoute, dateString, sections, labels } from './content';
+import { SECTION_LABELS_EN, formatDateEn, translateCategory, translateStatus } from '../../config/i18n';
 import { SITE_CONFIG } from '../../config/site';
 import { getWordCount, getReadingTime } from '../../lib/utils/readingTime';
 import { url } from '../../lib/paths';
@@ -14,50 +15,98 @@ const section = kind === 'page' ? kindForRoute(d.route) : kind;
 const isDetail = kind !== 'page';
 const parentHref = section && section in sections ? sections[section as Kind] : undefined;
 const parentLabel = section && section in labels ? labels[section as Kind] : '';
+const parentLabelEn = section && section in SECTION_LABELS_EN ? SECTION_LABELS_EN[section as Kind] : '';
 const about = d.route === '/about/';
+const singleLangBody = (entry.body || '').replace(/<div\s+class=['"]bi-en[\s\S]*?<\/div>/g, '');
+const readingMinutes = getReadingTime(getWordCount(singleLangBody || entry.body || ''));
+const authorZh = d.author || SITE_CONFIG.author;
+const authorEn = d.author && d.author !== SITE_CONFIG.author ? d.author : 'Guangyu Hou';
 ---
 
 <article class:list={['reader-view', 'reader-' + kind]}>
   <header class="reader-head">
     {
       parentHref ? (
-        <nav aria-label="当前位置" class="view-crumb">
+        <nav aria-label="Breadcrumb" class="view-crumb">
           <>
-            <a href={url(parentHref)}>{parentLabel}</a>
+            <a href={url(parentHref)}>
+              <span class="lang-zh">{parentLabel}</span>
+              <span class="lang-en" lang="en">{parentLabelEn || parentLabel}</span>
+            </a>
             <span aria-hidden="true">›</span>
-            <span>{d.category || (isDetail ? '详情' : d.title)}</span>
+            <span>
+              <span class="lang-zh">{d.category || (isDetail ? '详情' : d.title)}</span>
+              <span class="lang-en" lang="en">
+                {d.category ? translateCategory(d.category) : isDetail ? 'Detail' : d.titleEn || d.title}
+              </span>
+            </span>
           </>
         </nav>
       ) : (
-        about && <p class="view-kicker">我的中文博客</p>
+        about && (
+          <p class="view-kicker">
+            <span class="lang-zh">关于这里与作者</span>
+            <span class="lang-en" lang="en">About the Author & Wiki</span>
+          </p>
+        )
       )
     }
-    <h1>{d.title}</h1>
+    <h1>
+      <span class="lang-zh">{d.title}</span>
+      <span class="lang-en" lang="en">{d.titleEn || d.title}</span>
+    </h1>
     {
       kind === 'article' ? (
         <p class="reader-meta">
-          <span>{d.author || SITE_CONFIG.author}</span>
+          <span>
+            <span class="lang-zh">{authorZh}</span>
+            <span class="lang-en" lang="en">{authorEn}</span>
+          </span>
           {d.pubDate && (
             <time datetime={dateString(d.pubDate)}>
-              {dateString(d.pubDate).replace(
-                /^(\d+)-(\d+)-(\d+)$/,
-                (_, y, m, day) => y + '年' + Number(m) + '月' + Number(day) + '日',
-              )}
+              <span class="lang-zh">
+                {dateString(d.pubDate).replace(
+                  /^(\d+)-(\d+)-(\d+)$/,
+                  (_, y, m, day) => y + '年' + Number(m) + '月' + Number(day) + '日',
+                )}
+              </span>
+              <span class="lang-en" lang="en">{formatDateEn(dateString(d.pubDate))}</span>
             </time>
           )}
-          <span>阅读约 {getReadingTime(getWordCount(entry.body || ''))} 分钟</span>
+          <span>
+            <span class="lang-zh">阅读约 {readingMinutes} 分钟</span>
+            <span class="lang-en" lang="en">{readingMinutes} min read</span>
+          </span>
         </p>
       ) : (
-        isDetail && <p class="reader-description">{d.summary}</p>
+        isDetail && (
+          <p class="reader-description">
+            <span class="lang-zh">{d.summary}</span>
+            <span class="lang-en" lang="en">{d.summaryEn || d.summary}</span>
+          </p>
+        )
       )
     }
     {
       kind !== 'article' && (d.pubDate || d.updatedDate || d.status) && (
         <p class="reader-meta">
-          {d.status && <span>{d.status}</span>}
-          {d.pubDate && <time datetime={dateString(d.pubDate)}>记录于 {dateString(d.pubDate)}</time>}
+          {d.status && (
+            <span>
+              <span class="lang-zh">{d.status}</span>
+              <span class="lang-en" lang="en">{translateStatus(d.status)}</span>
+            </span>
+          )}
+          {d.pubDate && (
+            <time datetime={dateString(d.pubDate)}>
+              <span class="lang-zh">记录于 {dateString(d.pubDate)}</span>
+              <span class="lang-en" lang="en">Recorded {formatDateEn(dateString(d.pubDate))}</span>
+            </time>
+          )}
           {d.updatedDate && (
-            <time datetime={dateString(d.updatedDate)}>更新于 {dateString(d.updatedDate)}</time>
+            <time datetime={dateString(d.updatedDate)}>
+              <span class="lang-zh">更新于 {dateString(d.updatedDate)}</span>
+              <span class="lang-en" lang="en">Updated {formatDateEn(dateString(d.updatedDate))}</span>
+            </time>
           )}
         </p>
       )
@@ -68,12 +117,14 @@ const about = d.route === '/about/';
         <div class="reader-actions">
           {d.demo && (
             <a href={url(d.demo)}>
-              查看网站 <Glyph name="arrow" />
+              <span class="lang-zh">查看网站</span>
+              <span class="lang-en" lang="en">Visit Site</span> <Glyph name="arrow" />
             </a>
           )}
           {d.repo && (
             <a href={url(d.repo)}>
-              查看源码 <Glyph name="arrow" />
+              <span class="lang-zh">查看源码</span>
+              <span class="lang-en" lang="en">Source Code</span> <Glyph name="arrow" />
             </a>
           )}
         </div>
@@ -89,7 +140,8 @@ const about = d.route === '/about/';
             <>
               <button type="button" data-copy-page>
                 <Glyph name="link" />
-                复制本文链接
+                <span class="lang-zh">复制本文链接</span>
+                <span class="lang-en" lang="en">Copy Link</span>
               </button>
               <span role="status" data-share-status />
             </>
@@ -103,9 +155,11 @@ const about = d.route === '/about/';
   }
 </article>
 <script>
+  const isZh = () => document.documentElement.dataset.lang === 'zh';
   async function copyText(text: string) {
     await navigator.clipboard.writeText(text);
   }
+  const codeBlocks: { label: HTMLSpanElement; explicitLang: string; button: HTMLButtonElement; feedback: HTMLSpanElement }[] = [];
   for (const pre of document.querySelectorAll<HTMLPreElement>('[data-copy-blocks] pre')) {
     const code = pre.querySelector('code') || pre;
     const shell = document.createElement('div');
@@ -113,28 +167,30 @@ const about = d.route === '/about/';
     const bar = document.createElement('div');
     bar.className = 'code-bar';
     const label = document.createElement('span');
-    label.textContent =
+    const explicitLang =
       pre.dataset.language ||
       Array.from(code.classList)
         .find((c) => c.startsWith('language-'))
         ?.slice(9) ||
-      '代码';
+      '';
+    label.textContent = explicitLang || (isZh() ? '代码' : 'Code');
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = '复制';
-    button.setAttribute('aria-label', '复制这段内容');
+    button.textContent = isZh() ? '复制' : 'Copy';
+    button.setAttribute('aria-label', isZh() ? '复制这段内容' : 'Copy code block');
     const feedback = document.createElement('span');
     feedback.className = 'copy-feedback';
     feedback.setAttribute('role', 'status');
     bar.append(label, feedback, button);
     pre.before(shell);
     shell.append(bar, pre);
+    codeBlocks.push({ label, explicitLang, button, feedback });
     button.addEventListener('click', async () => {
       try {
         await copyText(code.textContent || '');
-        feedback.textContent = '已复制';
+        feedback.textContent = isZh() ? '已复制' : 'Copied';
       } catch {
-        feedback.textContent = '请选中内容复制';
+        feedback.textContent = isZh() ? '请选中内容复制' : 'Select text to copy';
       }
     });
   }
@@ -143,9 +199,20 @@ const about = d.route === '/about/';
     const status = document.querySelector<HTMLElement>('[data-share-status]')!;
     try {
       await copyText(location.href);
-      status.textContent = '已复制链接';
+      status.textContent = isZh() ? '已复制链接' : 'Link copied';
     } catch {
-      status.textContent = '请复制浏览器地址栏中的链接';
+      status.textContent = isZh() ? '请复制浏览器地址栏中的链接' : 'Copy the URL from the address bar';
     }
+  });
+  window.addEventListener('orw:langchange', () => {
+    const zh = isZh();
+    for (const item of codeBlocks) {
+      if (!item.explicitLang) item.label.textContent = zh ? '代码' : 'Code';
+      item.button.textContent = zh ? '复制' : 'Copy';
+      item.button.setAttribute('aria-label', zh ? '复制这段内容' : 'Copy code block');
+      item.feedback.textContent = '';
+    }
+    const status = document.querySelector<HTMLElement>('[data-share-status]');
+    if (status) status.textContent = '';
   });
 </script>

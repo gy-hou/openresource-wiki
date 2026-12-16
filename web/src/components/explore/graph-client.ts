@@ -1,3 +1,4 @@
+import { TYPE_LABELS_EN } from '../../config/i18n';
 import { typeLabels, connections, filterNetwork, type Network, type WikiNode } from '../../lib/network-model';
 import {
   degreeMap,
@@ -67,21 +68,34 @@ export async function initGraph() {
     }
     viewport();
   }
+  const currentLang = (): 'en' | 'zh' => (document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en');
+  const nodeTitle = (node: WikiNode) => (currentLang() === 'en' ? node.titleEn || node.title : node.title);
+  const nodeSummary = (node: WikiNode) =>
+    currentLang() === 'en' ? node.summaryEn || node.summary : node.summary;
+  const typeLabel = (t: WikiNode['type']) => (currentLang() === 'en' ? TYPE_LABELS_EN[t] : typeLabels[t]);
+  let backKind: 'home' | 'origin' | 'prev' = 'home';
+  function syncBackLabel() {
+    const zh = currentLang() === 'zh';
+    if (backKind === 'origin') back.textContent = zh ? '← 返回原文' : '← Back to Entry';
+    else if (backKind === 'prev') back.textContent = zh ? '← 返回上一页' : '← Previous Page';
+    else back.textContent = zh ? '← 返回首页' : '← Back Home';
+  }
   function show(node?: WikiNode) {
+    const zh = currentLang() === 'zh';
     glyphs.get(selected)?.classList.remove('active');
     detail.replaceChildren();
     if (!node) {
       selected = '';
-      detail.append(html('p', '筛选后没有可查看的节点。'));
+      detail.append(html('p', zh ? '筛选后没有可查看的节点。' : 'No node available for the current filters.'));
       return;
     }
     selected = node.key;
     glyphs.get(selected)?.classList.add('active');
-    const typeTag = html('span', typeLabels[node.type]);
+    const typeTag = html('span', typeLabel(node.type));
     typeTag.className = 'type-badge';
-    const title = html('h2', node.title),
-      desc = html('p', node.summary);
-    const open = html('a', '打开' + typeLabels[node.type] + ' →');
+    const title = html('h2', nodeTitle(node)),
+      desc = html('p', nodeSummary(node));
+    const open = html('a', zh ? '打开' + typeLabels[node.type] + ' →' : 'Open ' + TYPE_LABELS_EN[node.type] + ' →');
     open.className = 'node-open';
     open.href = docUrl(node);
     detail.append(typeTag, title, desc, open);
@@ -92,15 +106,17 @@ export async function initGraph() {
       const ul = document.createElement('ul');
       for (const neighbor of related) {
         const li = document.createElement('li'),
-          a = html('a', neighbor.title);
+          a = html('a', nodeTitle(neighbor));
         a.href = docUrl(neighbor);
         li.append(a);
         ul.append(li);
       }
-      detail.append(html('h3', '相连的内容'), ul);
-    } else detail.append(html('p', '当前视图中没有直接关联。'));
+      detail.append(html('h3', zh ? '相连的内容' : 'Connected Entries'), ul);
+    } else detail.append(html('p', zh ? '当前视图中没有直接关联。' : 'No direct connections in the current view.'));
   }
   function draw() {
+    const lang = currentLang();
+    const zh = lang === 'zh';
     types.forEach((t) => t.setAttribute('aria-pressed', String(type === t.dataset.type)));
     for (const [k, v] of [
       ['q', query.value],
@@ -121,8 +137,12 @@ export async function initGraph() {
       (a, b) => (degree.get(b.key) ?? 0) - (degree.get(a.key) ?? 0),
     );
     const initial = visible.nodes.find((n) => n.key === selected) ?? byRelevance[0];
-    count.textContent = visible.nodes.length + ' 个节点 · ' + visible.edges.length + ' 条关联';
-    el<HTMLElement>('#graph-list-count').textContent = '（' + visible.nodes.length + '）';
+    count.textContent = zh
+      ? visible.nodes.length + ' 个节点 · ' + visible.edges.length + ' 条关联'
+      : visible.nodes.length + ' nodes · ' + visible.edges.length + ' links';
+    el<HTMLElement>('#graph-list-count').textContent = zh
+      ? '（' + visible.nodes.length + '）'
+      : '(' + visible.nodes.length + ')';
     el<HTMLElement>('#graph-empty').hidden = !!visible.nodes.length;
     svg.replaceChildren();
     list.replaceChildren();
@@ -133,19 +153,19 @@ export async function initGraph() {
       svg.append(text);
     }
     const linked = visible.nodes.length - isolates;
-    if (linked) sectionLabel(0, '已有关联 · ' + linked);
+    if (linked) sectionLabel(0, (zh ? '已有关联 · ' : 'Connected · ') + linked);
     if (isolates) {
       if (linked)
         svg.append(
           svgElement('line', { x1: 0, y1: divider, x2: width, y2: divider, class: 'graph-divider' }),
         );
-      sectionLabel(divider, '独立条目 · ' + isolates);
+      sectionLabel(divider, (zh ? '独立条目 · ' : 'Standalone · ') + isolates);
     }
     const labelBoxes: { x: number; y: number; width: number }[] = [];
     const showLabels = new Set<string>();
     for (const n of [...byRelevance].sort((a, b) => Number(hubs.has(b.key)) - Number(hubs.has(a.key)))) {
       const { x, y } = spots.get(n.key)!,
-        labelWidth = shortLabel(n, width < 500 ? 6 : 11).length * (width < 500 ? 13 : 12);
+        labelWidth = shortLabel(n, width < 500 ? 6 : 11, lang).length * (width < 500 ? 13 : 12);
       const boxX = x > width * 0.7 ? x - labelWidth - 9 : x + 9;
       // Keep the isolated-node matrix free of overlapping labels; hover/focus reveals every full title.
       if (isolates > 10 && !degree.get(n.key)) continue;
@@ -166,14 +186,15 @@ export async function initGraph() {
     for (const n of visible.nodes) {
       const { x, y } = spots.get(n.key)!,
         r = 4 + Math.min(4, degree.get(n.key) ?? 0) * 0.85;
+      const displayTitle = nodeTitle(n);
       const a = svgElement('a', {
         href: docUrl(n),
-        'aria-label': n.title,
+        'aria-label': displayTitle,
         class: 'graph-node ' + n.type,
         'data-key': n.key,
       });
       const title = svgElement('title');
-      title.textContent = n.title;
+      title.textContent = displayTitle;
       const dot =
         n.type === 'tool' || n.type === 'page'
           ? svgElement('rect', {
@@ -194,7 +215,7 @@ export async function initGraph() {
         'text-anchor': right ? 'start' : 'end',
         class: showLabels.has(n.key) ? '' : 'hidden-label',
       });
-      label.textContent = shortLabel(n, width < 500 ? 6 : 11);
+      label.textContent = shortLabel(n, width < 500 ? 6 : 11, lang);
       a.append(label);
       a.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'touch' && !drag) show(n);
@@ -203,9 +224,9 @@ export async function initGraph() {
       glyphs.set(n.key, a);
       svg.append(a);
       const li = document.createElement('li'),
-        link = html('a', n.title);
+        link = html('a', displayTitle);
       link.href = docUrl(n);
-      li.append(html('small', typeLabels[n.type]), link);
+      li.append(html('small', typeLabel(n.type)), link);
       list.append(li);
     }
     if (initial) {
@@ -286,14 +307,18 @@ export async function initGraph() {
     if (!response.ok) throw new Error(String(response.status));
     graph = (await response.json()) as Network;
   } catch {
-    count.textContent = '图谱未能加载，可使用下方文字列表。';
+    count.textContent =
+      currentLang() === 'zh'
+        ? '图谱未能加载，可使用下方文字列表。'
+        : 'Graph failed to load. Browse the text list below.';
     root.querySelector('details')!.open = true;
     return;
   }
   const origin = graph.nodes.find((node) => node.key === originKey);
   if (origin) {
     back.href = docUrl(origin);
-    back.textContent = '← 返回原文';
+    backKind = 'origin';
+    syncBackLabel();
   } else if (document.referrer) {
     const ref = new URL(document.referrer);
     if (
@@ -302,9 +327,14 @@ export async function initGraph() {
       ref.pathname !== location.pathname
     ) {
       back.href = ref.href;
-      back.textContent = '← 返回上一页';
+      backKind = 'prev';
+      syncBackLabel();
     }
   }
+  window.addEventListener('orw:langchange', () => {
+    syncBackLabel();
+    draw();
+  });
   new ResizeObserver(() => {
     if (Math.abs(svg.clientWidth - width) > 1 || Math.abs(svg.clientHeight - height) > 1) draw();
   }).observe(svg);

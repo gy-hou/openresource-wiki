@@ -3,7 +3,9 @@ key: prompts-work-Verifier-skill
 type: tool
 route: /prompts/work/Verifier-skill/
 title: 防 Agent 偷懒注入 Skill-Verifier
+titleEn: "Anti-Slacking Agent Verification Loop (Skill-Verifier)"
 summary: 给 OpenClaw 增加“执行 + 验收 + 自动重试”闭环，减少人工盯盘。
+summaryEn: "Add an automated \"execute + verify + auto-retry\" loop to OpenClaw to eliminate manual babysitting."
 tags:
 - prompt
 - Verifier Skill
@@ -18,21 +20,54 @@ category: 提示词
 
 <span id="agent-skill-verifier"></span>
 
+<div class="bi-zh lang-zh">
+
 > 给 OpenClaw 增加“执行 + 验收 + 自动重试”闭环，减少人工盯盘。
 
-## 适用场景 <!--legacy:_1-->
+</div>
+<div class="bi-en lang-en" lang="en">
+
+> Add an automated "execute + verify + auto-retry" closed loop to OpenClaw to eliminate manual babysitting.
+
+</div>
+
+## <span class="lang-zh">适用场景</span><span class="bilingual-sep"> / </span><span class="lang-en" lang="en">Use Cases</span> <!--legacy:_1-->
+
+<div class="bi-zh lang-zh">
 
 - 模型经常“先交半成品，再等你追问”
 - Skill 里有硬约束，但执行不稳定
 - 你希望把“催三遍”变成自动验收与自动打回
 
-## 使用方式 <!--legacy:_2-->
+</div>
+<div class="bi-en lang-en" lang="en">
+
+- Agents frequently hand in half-finished outputs and wait for you to prod them
+- Your Skill specification defines hard constraints, yet agent compliance is inconsistent
+- You want to replace repeated manual follow-ups with automated acceptance gates and auto-rejection retries
+
+</div>
+
+## <span class="lang-zh">使用方式</span><span class="bilingual-sep"> / </span><span class="lang-en" lang="en">How to Use</span> <!--legacy:_2-->
+
+<div class="bi-zh lang-zh">
 
 1. 把下面整段 Prompt 发给 CC / Codex（不是发给 OpenClaw）。
 2. 先填入你的 `Skill 文件路径`。
 3. 按 Prompt 里的执行顺序推进：先 `Step 0` 生成 checklist，再逐步实现。
 
-## Prompt 正文（原文） <!--legacy:prompt-->
+</div>
+<div class="bi-en lang-en" lang="en">
+
+1. Send the full prompt below to Claude Code (CC) or Codex—not to OpenClaw itself.
+2. Fill in your target `Skill file path` at the top.
+3. Follow the staged execution flow in the prompt: run `Step 0` first to generate and confirm the checklist before implementing the remaining modules.
+
+</div>
+
+## <span class="lang-zh">Prompt 正文（原文）</span><span class="bilingual-sep"> / </span><span class="lang-en" lang="en">Full Prompt</span> <!--legacy:prompt-->
+
+<div class="bi-zh lang-zh">
 
 ```text
 Skill 文件路径：[在这里填你的 skill 文件路径]
@@ -153,8 +188,133 @@ Step 5 → tests/test_verifier.py + mock 数据
 
 ```
 
-## 补充建议 <!--legacy:_3-->
+</div>
+<div class="bi-en lang-en" lang="en">
+
+```text
+Skill file path: [Insert your skill file path here]
+Help me build a local Agent Execution Verification System.
+In production runs with OpenClaw, I keep hitting a critical failure mode: the model "slacks off"—it reads and acknowledges the explicit constraints inside the skill file, yet during execution it takes the path of least resistance and prematurely declares completion. Getting complete output currently requires repeated manual prodding.
+We are building an automated acceptance and retry pipeline to completely replace manual babysitting.
+Start by reading my target skill file and generating skill_checklist.json; wait for my confirmation before writing code.
+
+Architecture (3 Layers)
+OpenClaw executes task
+       ↓ Produces output
+[Layer 1] Hard-Rule Gate (Python)
+       ↓ Pass?
+       │── Fail → Generate missing-items list → Inject back into OpenClaw to retry
+       ↓ Pass
+[Layer 2] LLM Verifier (Independent API auditing output quality)
+       ↓ Pass?
+       │── Fail → Generate specific defect report → Inject back into OpenClaw to retry
+       ↓ Pass
+[Layer 3] Approve for release / push
+
+Retry cap: Maximum 2 retries total. Exceeded → Mark task FAILED and push an alert to me.
+
+Your Tasks
+Step 0: Read the skill file
+Read the skill file in my workspace (at the path specified above) and extract every explicit constraint and acceptance criterion.
+
+Focus areas: XXXA, XXB
+
+This checklist serves as the single source of truth for the entire system—both Layer 1 and Layer 2 operate directly off it.
+If any constraint in the skill file is ambiguous, flag it for my confirmation instead of guessing.
+
+Step 1: Build Layer 1 — Hard-Rule Gate (Python)
+Filename: verifier_hard_gate.py
+A pure local Python script with zero external API calls. Input: OpenClaw execution artifacts (output file contents + execution logs). Output: pass / fail + missing-items payload (JSON).
+(1) Define concrete deterministic checks: XXC, XXD, extracted into skill_checklist.json.
+(2) Output format & core design principles:
+* retry_instruction must enumerate exact missing items—never a vague "task incomplete"
+* Every check must return a deterministic pass/fail boolean rather than fuzzy scores
+* Favor false negatives (strict rejection) over false positives (letting incomplete work slip through)
+
+Step 2: Build Layer 2 — Agent Verifier
+Filename: verifier_llm.py
+Triggered only after Layer 1 passes. Designed to catch "soft slacking" that deterministic rules miss:
+* Whether data was genuinely scraped/fetched rather than synthesized from search snippets
+* Whether content depth meets quality standards (no generic hand-waving filler)
+* Whether there are obvious signs of copy-paste padding or hallucination
+Call an independent LLM API (Claude Haiku recommended—fast, capable, and inexpensive).
+
+Step 3: Build the Orchestrator — Wire Layer 1 + Layer 2 + Retries
+Filename: verifier_orchestrator.py
+Inputs:
+  - Path to skill_checklist.json
+  - Path to OpenClaw output artifact
+  - Path to OpenClaw execution log
+  - Retry callback (injects retry_instruction back into OpenClaw)
+  - Alert callback (pushes failure notification to me)
+
+Flow:
+  1. Load skill_checklist.json
+  2. Run Layer 1 hard-rule gate
+     - On fail → build retry_instruction → invoke retry callback → await fresh output → loop back to 2
+  3. Run Layer 2 LLM audit
+     - On fail → build retry_instruction → invoke retry callback → await fresh output → loop back to 2
+  4. All checks pass → return VERIFIED and release downstream
+
+  Retry counter: At most 2 retries total (combined across Layer 1 + Layer 2).
+  Exceeding 2 retries → return FAILED → invoke alert callback.
+The orchestrator must support:
+* CLI invocation (for easy shell/workflow integration)
+* Python module import (for direct embedding inside OpenClaw)
+* Per-run JSON audit logs recording each layer's pass/fail status, retry payloads, and final verdict
+
+Step 4: Build the Mandatory Self-Check Injector
+Filename: completion_checklist_injector.py
+Generates a prompt suffix appended right before the worker model (e.g., MiniMax) executes a task, forcing it to attach a structured self-verification checklist at the end of its output.
+Generate this dynamically from skill_checklist.json.
+
+Step 5: Smoke Tests (Verifying the Verifier)
+Filename: tests/test_verifier.py
+Ensure the verification system itself is thoroughly tested against scenarios tailored to the current skill.
+Mock data requirements:
+* At least 2 mock output artifacts: one compliant, one non-compliant
+* At least 2 mock execution logs: one containing CDP evidence, one missing it
+* Mock out Layer 2 LLM network calls in unit tests (no live API calls during tests)
+* Cover at least four scenarios: "full pass", "Layer 1 fail", "Layer 2 fail", and "retry cap exceeded"
+
+Engineering Requirements
+1. Complete Python type hints across all modules
+2. Explicit try/except error handling and timeouts around every API call
+3. Read API keys from environment variables (e.g., ANTHROPIC_API_KEY)
+4. Write structured audit logs to logs/verify_{skill_name}_{timestamp}.json
+5. Include a README.md covering installation, configuration, usage, and an architecture diagram
+6. Keep a clean modular project layout—do not cram everything into a single file
+
+[Mandatory] Upon completing a task, require the worker output to conclude with an itemized self-check table filled out truthfully; missing or mismatched tables trigger immediate rejection.
+
+Execution Order
+
+Step 0 → Output skill_checklist.json → Wait for my confirmation
+After confirmation →
+Step 1 → verifier_hard_gate.py
+Step 2 → verifier_llm.py
+Step 3 → verifier_orchestrator.py
+Step 4 → completion_checklist_injector.py
+Step 5 → tests/test_verifier.py + mock fixtures
+Finally → README.md
+Begin now: read the skill file first and generate skill_checklist.json.
+```
+
+</div>
+
+## <span class="lang-zh">补充建议</span><span class="bilingual-sep"> / </span><span class="lang-en" lang="en">Additional Tips</span> <!--legacy:_3-->
+
+<div class="bi-zh lang-zh">
 
 - 执行模型与验收模型分离（执行便宜、验收更稳）。
 - 默认把 `false positive` 风险压到最低，宁可误报要求重跑。
 - 单次任务先做小规模冒烟，再接入完整业务流。
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+- Decouple the worker model from the verifier model (keep execution cheap and verification independent and strict).
+- Minimize `false positive` pass-throughs by default—prefer strict rejections that trigger a clean retry.
+- Run a small-scale smoke test on a single task before wiring the verifier into your full production pipeline.
+
+</div>

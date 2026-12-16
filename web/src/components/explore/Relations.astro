@@ -1,4 +1,5 @@
 ---
+import { TYPE_LABELS_EN } from '../../config/i18n';
 import { getWiki, type WikiEntry } from '../../lib/wiki';
 import { typeLabels, connections } from '../../lib/network-model';
 import { url } from '../../lib/paths';
@@ -7,14 +8,40 @@ const { entry } = Astro.props;
 const { nodes, edges } = await getWiki();
 const links = connections(entry.data.key, edges);
 const groups = [
-  { title: '本文引用', ids: links.outbound }, { title: '引用本文的笔记', ids: links.inbound },
-  { title: '作者关联的内容', ids: links.related }
-].map(g => ({ title: g.title, items: nodes.filter(n => g.ids.has(n.key)) })).filter(g => g.items.length);
+  { titleZh: '本文引用', titleEn: 'Cited in This Entry', ids: links.outbound },
+  { titleZh: '引用本文的笔记', titleEn: 'Cited By', ids: links.inbound },
+  { titleZh: '作者关联的内容', titleEn: 'Related Notes', ids: links.related },
+].map(g => ({ ...g, items: nodes.filter(n => g.ids.has(n.key)) })).filter(g => g.items.length);
 ---
-<section class="relations" aria-label="内容关联">
-  {groups.map(group => <div><h2>{group.title}</h2><ul>{group.items.map(n =>
-    <li><a href={url(n.route)}>{n.title}</a><small>{typeLabels[n.type]}</small></li>)}</ul></div>)}
-  {!groups.length && <div><h2>内容关联</h2><p>这篇内容暂时没有站内关联。</p></div>}
+<section class="relations" aria-label="Related entries">
+  {groups.map(group => (
+    <div>
+      <h2><span class="lang-zh">{group.titleZh}</span><span class="lang-en" lang="en">{group.titleEn}</span></h2>
+      <ul>
+        {group.items.map(n => (
+          <li>
+            <a href={url(n.route)}>
+              <span class="lang-zh">{n.title}</span>
+              <span class="lang-en" lang="en">{n.titleEn || n.title}</span>
+            </a>
+            <small>
+              <span class="lang-zh">{typeLabels[n.type]}</span>
+              <span class="lang-en" lang="en">{TYPE_LABELS_EN[n.type]}</span>
+            </small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  {!groups.length && (
+    <div>
+      <h2><span class="lang-zh">内容关联</span><span class="lang-en" lang="en">Connections</span></h2>
+      <p>
+        <span class="lang-zh">这篇内容暂时没有站内关联。</span>
+        <span class="lang-en" lang="en">No internal connections recorded for this entry yet.</span>
+      </p>
+    </div>
+  )}
 </section>
 <style>
   .relations {margin-top:2.5rem;border-top:1px solid var(--rule-strong);padding-top:.75rem}

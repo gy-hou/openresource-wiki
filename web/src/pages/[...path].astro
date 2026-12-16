@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { SECTION_LABELS_EN } from '../config/i18n';
 import { getWiki } from '../lib/wiki';
 import { connections } from '../lib/network-model';
 import { url } from '../lib/paths';
@@ -37,9 +38,11 @@ const listKind = (Object.entries(sections).find(([, p]) => p === route)?.[0] ??
 const topics = route === '/tags/';
 const isReader = !listKind && !topics;
 const about = route === '/about/';
-const projectIds = new Set(nodes.filter(n=>n.type==='project').map(n=>n.key));
-const projectCitations = new Set(edges.filter(e=>e.kind==='citation' && projectIds.has(e.source)).map(e=>e.target));
-const projectArticles = nodes.filter(n=>n.type==='article' && projectCitations.has(n.key));
+const projectIds = new Set(nodes.filter((n) => n.type === 'project').map((n) => n.key));
+const projectCitations = new Set(
+  edges.filter((e) => e.kind === 'citation' && projectIds.has(e.source)).map((e) => e.target),
+);
+const projectArticles = nodes.filter((n) => n.type === 'article' && projectCitations.has(n.key));
 const articles = entries.filter((e) => e.data.type === 'article');
 const years = [...new Set(articles.map((e) => dateString(e.data.pubDate).slice(0, 4)).filter(Boolean))]
   .sort()
@@ -54,7 +57,9 @@ const toolSections = entries.filter((e) =>
 
 <WikiLayout
   title={entry.data.title}
+  titleEn={entry.data.titleEn}
   description={entry.data.summary}
+  descriptionEn={entry.data.summaryEn}
   section={section}
   canonicalPath={route}
   entry={isReader && entry.data.type !== 'page' ? entry : undefined}
@@ -65,7 +70,11 @@ const toolSections = entries.filter((e) =>
       <Archive entry={entry} entries={entries} kind={listKind}>
         {entry.body?.trim() && (
           <details class="supplement-details">
-            <summary>{listKind === 'idea' ? '按原栏目章节浏览' : '栏目导览'}</summary>
+            <summary>
+              <span class="lang-zh">{listKind === 'idea' ? '按原栏目章节浏览' : '栏目导览'}</span>
+              <span class="bilingual-inline-sep"> · </span>
+              <span class="lang-en" lang="en">{listKind === 'idea' ? 'Browse Original Sections' : 'Section Guide'}</span>
+            </summary>
             <div class="view-prose">
               <Content />
             </div>
@@ -88,15 +97,26 @@ const toolSections = entries.filter((e) =>
     {
       isReader && citedBy.length > 0 && (
         <section class="view-rail-box">
-          <h2>引用本文的笔记</h2>
+          <h2><span class="lang-zh">引用本文的笔记</span><span class="lang-en rail-head-en" lang="en">Cited By</span></h2>
           <ul>
             {citedBy.slice(0, 3).map((n) => (
               <li>
-                <a href={url(n.route)}>{n.title}</a>
+                <a href={url(n.route)}>
+                  <span>
+                    <span class="lang-zh">{n.title}</span>
+                    {n.titleEn && <span class="lang-en rail-item-en" lang="en">{n.titleEn}</span>}
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
-          {citedBy.length > 3 && <a href="#content-links">全部 {citedBy.length} 条引用</a>}
+          {citedBy.length > 3 && (
+            <a href="#content-links">
+              <span class="lang-zh">全部 {citedBy.length} 条引用</span>
+              <span class="bilingual-inline-sep"> · </span>
+              <span class="lang-en" lang="en">All {citedBy.length} backlinks</span>
+            </a>
+          )}
         </section>
       )
     }
@@ -105,7 +125,7 @@ const toolSections = entries.filter((e) =>
         <>
           <section class="view-rail-box">
             <>
-              <h2>按年份浏览</h2>
+              <h2><span class="lang-zh">按年份浏览</span><span class="lang-en rail-head-en" lang="en">By Year</span></h2>
               <ul>
                 {years.map((y) => (
                   <li>
@@ -115,7 +135,7 @@ const toolSections = entries.filter((e) =>
                           '/blog/?q=' + y,
                       )}
                     >
-                      {y}
+                      <span>{y}</span>
                     </a>
                   </li>
                 ))}
@@ -124,11 +144,16 @@ const toolSections = entries.filter((e) =>
           </section>
           <section class="view-rail-box">
             <>
-              <h2>文章分类</h2>
+              <h2><span class="lang-zh">文章分类</span><span class="lang-en rail-head-en" lang="en">Article Categories</span></h2>
               <ul>
                 {categoryPages.map((e) => (
                   <li>
-                    <a href={url(e.data.route)}>{e.data.title}</a>
+                    <a href={url(e.data.route)}>
+                      <span>
+                        <span class="lang-zh">{e.data.title}</span>
+                        {e.data.titleEn && <span class="lang-en rail-item-en" lang="en">{e.data.titleEn}</span>}
+                      </span>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -137,19 +162,39 @@ const toolSections = entries.filter((e) =>
         </>
       )
     }
-    {listKind==='project' && projectArticles.length>0 && <section class="view-rail-box">
-      <h2>项目引用的文章</h2>
-      <ul>{projectArticles.map(n=><li><a href={url(n.route)}>{n.title}</a></li>)}</ul>
-    </section>}
+    {
+      listKind === 'project' && projectArticles.length > 0 && (
+        <section class="view-rail-box">
+          <h2><span class="lang-zh">项目引用的文章</span><span class="lang-en rail-head-en" lang="en">Referenced Articles</span></h2>
+          <ul>
+            {projectArticles.map((n) => (
+              <li>
+                <a href={url(n.route)}>
+                  <span>
+                    <span class="lang-zh">{n.title}</span>
+                    {n.titleEn && <span class="lang-en rail-item-en" lang="en">{n.titleEn}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
     {
       listKind === 'tool' && (
         <section class="view-rail-box">
           <>
-            <h2>按用途浏览</h2>
+            <h2><span class="lang-zh">按用途浏览</span><span class="lang-en rail-head-en" lang="en">Browse by Purpose</span></h2>
             <ul>
               {toolSections.map((e) => (
                 <li>
-                  <a href={url(e.data.route)}>{e.data.title}</a>
+                  <a href={url(e.data.route)}>
+                    <span>
+                      <span class="lang-zh">{e.data.title}</span>
+                      {e.data.titleEn && <span class="lang-en rail-item-en" lang="en">{e.data.titleEn}</span>}
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -161,8 +206,9 @@ const toolSections = entries.filter((e) =>
       listKind === 'idea' && (
         <section class="view-rail-box">
           <>
-            <h2>关于这些想法</h2>
-            <p>{entry.data.summary}</p>
+            <h2><span class="lang-zh">关于这些想法</span><span class="lang-en rail-head-en" lang="en">About These Ideas</span></h2>
+            <p class="lang-zh">{entry.data.summary}</p>
+            {entry.data.summaryEn && <p class="lang-en rail-copy-en" lang="en">{entry.data.summaryEn}</p>}
           </>
         </section>
       )
@@ -171,23 +217,36 @@ const toolSections = entries.filter((e) =>
       about && (
         <>
           <section class="view-rail-box cosmos-only-box">
-            <h2>这个标识</h2>
+            <h2><span class="lang-zh">这个标识</span><span class="lang-en rail-head-en" lang="en">The Emblem</span></h2>
             <div class="cosmos-brand-note">
-              <img src={url('/assets/brand/guangyu-g-b.svg')} width="52" height="52" alt="" aria-hidden="true" decoding="async" />
-              <p>光，是探索的起点；<br />宇，是容纳想法的空间。</p>
+              <img src={url('/assets/brand/guangyu-g-b.svg')} width="56" height="56" alt="" aria-hidden="true" decoding="async" />
+              <div class="cosmos-brand-creed">
+                <p class="cosmos-creed-zh lang-zh">追寻真理，向光而行；<br />仰望星河，常怀谦卑。</p>
+                <p class="cosmos-creed-en lang-en" lang="en">Seek truth. Pursue light. Embrace the unknown. Remain humble before the cosmos.</p>
+              </div>
             </div>
           </section>
           <section class="view-rail-box">
             <>
-              <h2>从这里开始</h2>
+              <h2><span class="lang-zh">从这里开始</span><span class="lang-en rail-head-en" lang="en">Start Here</span></h2>
               <ul>
                 {(['article', 'project', 'tool'] as const).map((k) => (
                   <li>
-                    <a href={url(sections[k])}>{labels[k]}</a>
+                    <a href={url(sections[k])}>
+                      <span>
+                        <span class="lang-zh">{labels[k]}</span>
+                        <span class="lang-en rail-item-en" lang="en">{SECTION_LABELS_EN[k]}</span>
+                      </span>
+                    </a>
                   </li>
                 ))}
                 <li>
-                  <a href={url('/about/roadmap/')}>路线图</a>
+                  <a href={url('/about/roadmap/')}>
+                    <span>
+                      <span class="lang-zh">路线图</span>
+                      <span class="lang-en rail-item-en" lang="en">Roadmap</span>
+                    </span>
+                  </a>
                 </li>
               </ul>
             </>

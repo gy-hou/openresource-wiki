@@ -36,27 +36,46 @@ const points = new Map(nodes.map((n, i) => {
   const [x,y] = (overviewPoints ?? positions)[i]; return [n.key,{x,y}];
 }));
 ---
-<section class="network-preview" aria-label="知识网络">
-  <div class="network-heading"><h2>知识网络</h2><a href={href} aria-label="展开知识网络" title="展开知识网络">↗</a></div>
-  {nodes.length > 0 && <svg viewBox={isolated ? "0 0 276 116" : "0 0 276 200"} role="group" aria-label={focus ? '本文与直接关联的内容' : '知识网络中的一组真实引用'}>
+<section class="network-preview" aria-label="Knowledge Graph">
+  <div class="network-heading">
+    <h2><span class="lang-zh">知识网络</span><span class="lang-en" lang="en">Knowledge Graph</span></h2>
+    <a href={href} aria-label="Open Knowledge Graph" title="Open Knowledge Graph">↗</a>
+  </div>
+  {nodes.length > 0 && <svg viewBox={isolated ? "0 0 276 116" : "0 0 276 200"} role="group" aria-label={focus ? 'This entry and its direct connections' : 'Connected entries in the knowledge graph'}>
     {edges.map(edge => <line x1={points.get(edge.source)!.x} y1={points.get(edge.source)!.y}
       x2={points.get(edge.target)!.x} y2={points.get(edge.target)!.y} stroke-dasharray={edge.kind === 'related' ? '4 4' : undefined} />)}
     {nodes.map((n, i) => {
       const p = points.get(n.key)!;
-      const label = focus && i===0 && !isolated ? ['本文'] : lines(n.title, isolated ? 15 : 7.3);
+      const labelZh = focus && i===0 && !isolated ? ['本文'] : lines(n.title, isolated ? 15 : 7.3);
+      const labelEn = focus && i===0 && !isolated ? ['This page'] : lines(n.titleEn || n.title, isolated ? 16 : 8.2);
       const drawLabel = focus || accented.has(n.key);
-      return <a href={url(n.route)}><title>{n.title}</title>
+      const textY = p.y + (focus && i===0 && !isolated ? -16 : 20);
+      return <a href={url(n.route)}><title>{n.titleEn || n.title}</title>
         {i === 0 && focus && <circle class="ring" cx={p.x} cy={p.y} r="12" />}
         <circle class:list={[accented.has(n.key) ? 'focus-dot' : 'link-dot']} cx={p.x} cy={p.y} r={accented.has(n.key) ? 6.2 : 4.1}/>
-        {drawLabel && <text x={p.x} y={p.y + (focus && i===0 && !isolated ? -16 : 20)} text-anchor="middle">
-          {label.map((part,j)=><tspan x={p.x} dy={j ? 16 : 0}>{part}</tspan>)}
-        </text>}
+        {drawLabel && <>
+          <text class="lang-zh" x={p.x} y={textY} text-anchor="middle">
+            {labelZh.map((part,j)=><tspan x={p.x} dy={j ? 16 : 0}>{part}</tspan>)}
+          </text>
+          <text class="lang-en" lang="en" x={p.x} y={textY} text-anchor="middle">
+            {labelEn.map((part,j)=><tspan x={p.x} dy={j ? 16 : 0}>{part}</tspan>)}
+          </text>
+        </>}
       </a>;
     })}
   </svg>}
-  {!edges.length && <p class="network-empty">{focus ? '这篇内容暂时没有站内关联。' : '暂无已记录的站内关联。'}</p>}
-  <a class="network-expanded" href={href}>查看完整网络 <span aria-hidden="true">↗</span></a>
-  {focus && local.total > 6 && <small>图中显示 6 项直接关联，共 {local.total} 项。</small>}
+  {!edges.length && <p class="network-empty">
+    <span class="lang-zh">{focus ? '这篇内容暂时没有站内关联。' : '暂无已记录的站内关联。'}</span>
+    <span class="lang-en" lang="en">{focus ? 'No direct internal links for this entry yet.' : 'No recorded internal links yet.'}</span>
+  </p>}
+  <a class="network-expanded" href={href}>
+    <span class="lang-zh">查看完整网络</span>
+    <span class="lang-en" lang="en">Explore Full Graph</span> <span aria-hidden="true">↗</span>
+  </a>
+  {focus && local.total > 6 && <small>
+    <span class="lang-zh">图中显示 6 项直接关联，共 {local.total} 项。</span>
+    <span class="lang-en" lang="en">Showing 6 of {local.total} direct connections.</span>
+  </small>}
 </section>
 <style>
   .network-heading { display:flex; align-items:center; justify-content:space-between; }

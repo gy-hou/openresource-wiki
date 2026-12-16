@@ -1,4 +1,5 @@
 ---
+import { TYPE_LABELS_EN, translateTag } from '../../config/i18n';
 import { getWiki } from '../../lib/wiki';
 import { typeLabels } from '../../lib/network-model';
 import { url } from '../../lib/paths';
@@ -7,44 +8,81 @@ const { nodes } = await getWiki();
 const tags = [...new Set(nodes.flatMap(n => n.tags))].sort((a,b) => a.localeCompare(b, 'zh-Hans'));
 ---
 <div id="wiki-network" data-index={url('/data/network.json')} data-home={url('/')}>
-  <header class="explore-header"><h1>知识网络</h1><a id="graph-back" class="utility-link" href={url('/')}>← 返回首页</a></header>
-  <p class="explore-lead">沿着正文引用与作者关联，继续阅读。</p>
+  <header class="explore-header">
+    <h1><span class="lang-zh">知识网络</span><span class="lang-en" lang="en">Knowledge Graph</span></h1>
+    <a id="graph-back" class="utility-link" href={url('/')}><span class="lang-zh">← 返回首页</span><span class="lang-en" lang="en">← Back Home</span></a>
+  </header>
+  <p class="explore-lead">
+    <span class="lang-zh">沿着正文引用与作者关联，继续阅读。</span>
+    <span class="lang-en" lang="en">Trace citations and curated connections across the wiki.</span>
+  </p>
   <div class="graph-toolbar">
     <label class="explore-field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
-      <input id="graph-query" type="search" placeholder="查找一个节点…" aria-label="查找一个节点" autocomplete="off" />
+      <input
+        id="graph-query"
+        type="search"
+        placeholder="Find a node…"
+        aria-label="Find a node"
+        data-placeholder-zh="查找一个节点…"
+        data-placeholder-en="Find a node…"
+        data-aria-zh="查找一个节点"
+        data-aria-en="Find a node"
+        autocomplete="off"
+      />
     </label>
-    <div class="graph-types" role="group" aria-label="筛选节点类型">
+    <div class="graph-types" role="group" aria-label="Filter node types">
       {[['','全部'],...Object.entries(typeLabels).filter(([type]) => nodes.some(n => n.type === type))].map(([type,label]) =>
-        <button type="button" data-type={type} aria-pressed={type === ''}>{label}</button>)}
+        <button type="button" data-type={type} aria-pressed={type === ''}>
+          {type === '' ? (
+            <><span class="lang-zh">全部</span><span class="lang-en" lang="en">All</span></>
+          ) : (
+            <><span class="lang-zh">{label}</span><span class="lang-en" lang="en">{TYPE_LABELS_EN[type]}s</span></>
+          )}
+        </button>)}
     </div>
-    <select id="graph-tag" aria-label="按主题筛选"><option value="">全部主题</option>{tags.map(tag => <option value={tag}>{tag}</option>)}</select>
+    <select id="graph-tag" aria-label="Filter by topic">
+      <option value="" data-label-zh="全部主题" data-label-en="All Topics">All Topics</option>
+      {tags.map(tag => <option value={tag} data-label-zh={tag} data-label-en={translateTag(tag)}>{translateTag(tag)}</option>)}
+    </select>
   </div>
   <div class="graph-workspace">
     <div class="graph-frame">
-      <svg id="network-svg" viewBox="0 0 940 590" role="group" aria-label="可拖动的知识网络，点击节点打开内容"></svg>
-      <p id="graph-empty" class="graph-message" hidden>没有符合筛选条件的节点。</p>
+      <svg id="network-svg" viewBox="0 0 940 590" role="group" aria-label="Interactive knowledge graph; drag to pan and click any node to open"></svg>
+      <p id="graph-empty" class="graph-message" hidden>
+        <span class="lang-zh">没有符合筛选条件的节点。</span>
+        <span class="lang-en" lang="en">No nodes match the current filters.</span>
+      </p>
       <div class="graph-overlay">
-        <span id="graph-count" aria-live="polite">读取网络中…</span>
-        <div class="graph-zoom" role="group" aria-label="画布视图">
-          <button type="button" id="graph-zoom-out" aria-label="缩小图谱">−</button>
-          <button type="button" id="graph-zoom-in" aria-label="放大图谱">＋</button>
-          <button type="button" id="graph-reset" aria-label="重置视图与筛选">重置</button>
+        <span id="graph-count" aria-live="polite">
+          <span class="lang-zh">读取网络中…</span>
+          <span class="lang-en" lang="en">Loading graph…</span>
+        </span>
+        <div class="graph-zoom" role="group" aria-label="Canvas zoom">
+          <button type="button" id="graph-zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="graph-zoom-in" aria-label="Zoom in">＋</button>
+          <button type="button" id="graph-reset" aria-label="Reset view and filters">
+            <span class="lang-zh">重置</span>
+            <span class="lang-en" lang="en">Reset</span>
+          </button>
         </div>
       </div>
     </div>
-    <aside id="node-detail" class="node-detail" aria-label="当前节点"></aside>
+    <aside id="node-detail" class="node-detail" aria-label="Selected node"></aside>
   </div>
-  <div class="graph-legend" aria-label="节点图例">
+  <div class="graph-legend" aria-label="Node legend">
     {Object.entries(typeLabels).filter(([type])=>nodes.some(n=>n.type===type)).map(([type,label])=>
-      <span><i aria-hidden="true" class={type}></i>{label}</span>)}
+      <span><i aria-hidden="true" class={type}></i><span class="lang-zh">{label}</span><span class="lang-en" lang="en">{TYPE_LABELS_EN[type]}</span></span>)}
   </div>
-  <p class="graph-caption">实线表示正文引用，虚线表示作者关联。可拖动画布，点击节点打开内容。</p>
+  <p class="graph-caption">
+    <span class="lang-zh">实线表示正文引用，虚线表示作者关联。可拖动画布，点击节点打开内容。</span>
+    <span class="lang-en" lang="en">Solid lines indicate direct citations; dashed lines indicate curated links. Drag to pan, click any node to open.</span>
+  </p>
   <details class="graph-list">
-    <summary>以文字列表浏览 <span id="graph-list-count">（{nodes.length}）</span></summary>
-    <ul id="graph-list">{nodes.map(n => <li><small>{typeLabels[n.type]}</small><a href={url(n.route)}>{n.title}</a></li>)}</ul>
+    <summary><span class="lang-zh">以文字列表浏览</span><span class="lang-en" lang="en">Browse as Text List</span> <span id="graph-list-count">({nodes.length})</span></summary>
+    <ul id="graph-list">{nodes.map(n => <li><small><span class="lang-zh">{typeLabels[n.type]}</span><span class="lang-en" lang="en">{TYPE_LABELS_EN[n.type]}</span></small><a href={url(n.route)}><span class="lang-zh">{n.title}</span><span class="lang-en" lang="en">{n.titleEn || n.title}</span></a></li>)}</ul>
   </details>
-  <noscript><p>展开文字列表可以浏览所有公开节点。</p></noscript>
+  <noscript><p><span class="lang-zh">展开文字列表可以浏览所有公开节点。</span><span class="lang-en" lang="en">Expand the text list above to browse all public nodes.</span></p></noscript>
 </div>
 <script>
   import { initGraph } from './graph-client';

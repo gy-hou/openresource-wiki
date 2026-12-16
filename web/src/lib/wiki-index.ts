@@ -102,9 +102,19 @@ export function buildWikiIndex<T extends WikiSource>(collection: T[]) {
     }
   }
   for (const entry of entries) {
-    const { key, type, title, route, summary, tags, category } = entry.data;
+    const { key, type, title, titleEn, route, summary, summaryEn, tags, category } = entry.data;
     const { text, links } = parseBody(entry.body ?? '');
-    const node: WikiNode = { key, type, title, route, summary, tags, category };
+    const node: WikiNode = {
+      key,
+      type,
+      title,
+      ...(titleEn ? { titleEn } : {}),
+      route,
+      summary,
+      ...(summaryEn ? { summaryEn } : {}),
+      tags,
+      category,
+    };
     if (!navigational(entry)) nodes.push(node);
     if (route !== '/404/') documents.push({ ...node, text });
     for (const href of new Set(links)) {

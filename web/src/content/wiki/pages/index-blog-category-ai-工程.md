@@ -2,8 +2,10 @@
 key: index-blog-category-ai-工程
 type: page
 title: AI 工程 · 文章
+titleEn: "AI Engineering · Articles"
 route: /blog/category/ai-工程/
 summary: 浏览AI 工程分类下的文章。
+summaryEn: "Browse articles in the AI Engineering category."
 tags: []
 legacyLinks:
 - id: openclaw
@@ -16,4 +18,13 @@ legacyLinks:
 
 <span id="ai"></span>
 
+<div class="bi-zh lang-zh">
+
 [全部文章](../../)
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+[All Articles](../../)
+
+</div>

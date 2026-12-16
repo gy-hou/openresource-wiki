@@ -1,4 +1,5 @@
 ---
+import { SECTION_LABELS_EN, translateCategory, translateTag } from '../../config/i18n';
 import { url } from '../../lib/paths';
 import { dateString, labels, categoryFor, ordered, sections, type Entry, type Kind } from './content';
 import Glyph from './Glyph.astro';
@@ -36,7 +37,30 @@ const intro = {
   idea: '一些正在形成的问题，先认真记下来。',
   tool: '我实际用过、整理过，愿意分享的工具与方法。',
 };
-const categoryLabel = kind === 'project' ? '项目状态' : kind === 'idea' ? '主题分类' : '分类';
+const introEn = {
+  article: 'Research, engineering practice, and reflections along the way.',
+  project: 'Turning ideas into working systems — and documenting how they came together.',
+  idea: 'Questions and hypotheses taking shape, recorded while still alive.',
+  tool: 'Tools, prompts, skills, and workflows tested in practice and worth sharing.',
+};
+const monthNamesEn = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const unitZh = kind === 'article' ? '篇' : kind === 'project' ? '个' : '条';
+const unitEn =
+  kind === 'article' ? 'articles' : kind === 'project' ? 'projects' : kind === 'idea' ? 'ideas' : 'tools';
+const categoryLabel = kind === 'project' ? 'Project status' : kind === 'idea' ? 'Topic category' : 'Categories';
 const years = new Map<string, Map<string, Entry[]>>();
 if (kind === 'article') {
   for (const item of items) {
@@ -56,27 +80,43 @@ const rowAttrs = (e: Entry) => ({
   'data-tags': JSON.stringify(e.data.tags),
   'data-text': [
     e.data.title,
+    e.data.titleEn,
     e.data.summary,
+    e.data.summaryEn,
     categoryFor(e),
+    translateCategory(categoryFor(e)),
     dateString(e.data.pubDate),
     ...e.data.tags,
-  ].join(' '),
+    ...e.data.tags.map(translateTag),
+  ]
+    .filter(Boolean)
+    .join(' '),
   id: links.find((link: { route: string; id: string }) => link.route === e.data.route)?.id,
 });
 ---
 
 <section class="archive-view" data-filters>
   <header class="view-page-head">
-    {kind === 'project' && <p class="view-kicker">我的项目</p>}
-    {kind === 'tool' && <p class="view-kicker">工具与工作流</p>}
+    {kind === 'project' && <p class="view-kicker"><span class="lang-zh">我的项目</span><span class="lang-en" lang="en">Selected Projects</span></p>}
+    {kind === 'tool' && <p class="view-kicker"><span class="lang-zh">工具与工作流</span><span class="lang-en" lang="en">Tools & Workflows</span></p>}
     <h1>
-      {categoryPath ? categoryDefault || entry.data.title : yearPath ? yearPath + ' 年文章' : labels[kind]}
+      <span class="lang-zh">
+        {categoryPath ? categoryDefault || entry.data.title : yearPath ? yearPath + ' 年文章' : labels[kind]}
+      </span>
+      <span class="lang-en" lang="en">
+        {categoryPath
+          ? translateCategory(categoryDefault) || entry.data.titleEn || entry.data.title
+          : yearPath
+            ? yearPath + ' Articles'
+            : SECTION_LABELS_EN[kind]}
+      </span>
     </h1>
-    <p>{intro[kind]}</p>
+    <p><span class="lang-zh">{intro[kind]}</span><span class="lang-en" lang="en">{introEn[kind]}</span></p>
     {
       (yearPath || categoryPath) && (
         <a class="view-back-index" href={url(sections[kind])}>
-          ← 全部文章
+          <span class="lang-zh">← 全部文章</span>
+          <span class="lang-en" lang="en">← All Articles</span>
         </a>
       )
     }
@@ -90,8 +130,12 @@ const rowAttrs = (e: Entry) => ({
             <input
               data-query
               type="search"
-              aria-label="在工具库中查找"
-              placeholder="查找工具、提示词或工作流"
+              aria-label="Search toolbox"
+              data-aria-zh="在工具库中查找"
+              data-aria-en="Search toolbox"
+              placeholder="Search tools, prompts, or workflows"
+              data-placeholder-zh="查找工具、提示词或工作流"
+              data-placeholder-en="Search tools, prompts, or workflows"
             />
           </>
         </label>
@@ -101,11 +145,13 @@ const rowAttrs = (e: Entry) => ({
       categories.length > 1 && (
         <div class="view-category-bar" role="group" aria-label={categoryLabel}>
           <button type="button" data-category-choice="" aria-pressed="true">
-            全部
+            <span class="lang-zh">全部</span>
+            <span class="lang-en" lang="en">All</span>
           </button>
           {categories.map((c) => (
             <button type="button" data-category-choice={c} aria-pressed="false">
-              {c}
+              <span class="lang-zh">{c}</span>
+              <span class="lang-en" lang="en">{translateCategory(c)}</span>
             </button>
           ))}
         </div>
@@ -120,8 +166,12 @@ const rowAttrs = (e: Entry) => ({
               <input
                 type="search"
                 data-query
-                aria-label={'在' + labels[kind] + '中查找'}
-                placeholder={'在' + labels[kind] + '中查找'}
+                aria-label={'Search ' + SECTION_LABELS_EN[kind].toLowerCase()}
+                data-aria-zh={'在' + labels[kind] + '中查找'}
+                data-aria-en={'Search ' + SECTION_LABELS_EN[kind].toLowerCase()}
+                placeholder={'Search ' + SECTION_LABELS_EN[kind].toLowerCase()}
+                data-placeholder-zh={'在' + labels[kind] + '中查找'}
+                data-placeholder-en={'Search ' + SECTION_LABELS_EN[kind].toLowerCase()}
               />
             </>
           </label>
@@ -131,11 +181,11 @@ const rowAttrs = (e: Entry) => ({
         tags.length > 0 && (
           <label class="archive-select">
             <>
-              <span>主题</span>
-              <select data-tag aria-label="按主题筛选">
-                <option value="">全部主题</option>
+              <span><span class="lang-zh">主题</span><span class="lang-en" lang="en">Topic</span></span>
+              <select data-tag aria-label="Filter by topic">
+                <option value="" data-label-zh="全部主题" data-label-en="All Topics">All Topics</option>
                 {tags.map((t) => (
-                  <option>{t}</option>
+                  <option value={t} data-label-zh={t} data-label-en={translateTag(t)}>{translateTag(t)}</option>
                 ))}
               </select>
             </>
@@ -146,10 +196,14 @@ const rowAttrs = (e: Entry) => ({
         class="archive-count"
         role="status"
         data-count
-        data-unit={kind === 'article' ? '篇' : kind === 'project' ? '个' : '条'}
-        >{items.length} {kind === 'article' ? '篇' : kind === 'project' ? '个' : '条'}</span
+        data-unit={unitZh}
+        data-unit-en={unitEn}
+        >{items.length} {unitEn}</span
       >
-      <button class="text-button" type="button" data-clear hidden>清除筛选</button>
+      <button class="text-button" type="button" data-clear hidden>
+        <span class="lang-zh">清除筛选</span>
+        <span class="lang-en" lang="en">Clear</span>
+      </button>
     </div>
   </div>
   {
@@ -157,10 +211,17 @@ const rowAttrs = (e: Entry) => ({
       <div class="timeline">
         {[...years].map(([year, months]) => (
           <section data-group>
-            <h2 class="timeline-year">{year || '未注明日期'}</h2>
+            <h2 class="timeline-year">
+              {year ? year : <><span class="lang-zh">未注明日期</span><span class="lang-en" lang="en">Undated</span></>}
+            </h2>
             {[...months].map(([month, rows]) => (
               <section data-group class="timeline-group">
-                {month && <h3 class="timeline-month">{Number(month) + ' 月'}</h3>}
+                {month && (
+                  <h3 class="timeline-month">
+                    <span class="lang-zh">{Number(month) + ' 月'}</span>
+                    <span class="lang-en" lang="en">{monthNamesEn[Number(month) - 1] ?? month}</span>
+                  </h3>
+                )}
                 {rows.map((e) => (
                   <article {...rowAttrs(e)} class="timeline-row">
                     <time datetime={dateString(e.data.pubDate)}>
@@ -168,10 +229,19 @@ const rowAttrs = (e: Entry) => ({
                     </time>
                     <div>
                       <h4>
-                        <a href={url(e.data.route)}>{e.data.title}</a>
+                        <a href={url(e.data.route)}>
+                          <span class="lang-zh">{e.data.title}</span>
+                          <span class="lang-en" lang="en">{e.data.titleEn || e.data.title}</span>
+                        </a>
                       </h4>
-                      <p>{e.data.summary}</p>
-                      {e.data.category && <span class="view-category-label">{e.data.category}</span>}
+                      <p class="lang-zh">{e.data.summary}</p>
+                      <p class="lang-en" lang="en">{e.data.summaryEn || e.data.summary}</p>
+                      {e.data.category && (
+                        <span class="view-category-label">
+                          <span class="lang-zh">{e.data.category}</span>
+                          <span class="lang-en" lang="en">{translateCategory(e.data.category)}</span>
+                        </span>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -185,19 +255,29 @@ const rowAttrs = (e: Entry) => ({
         {items.map((e) => (
           <article {...rowAttrs(e)} class="idea-row">
             <p class="view-meta">
-              {e.data.category}
+              {e.data.category && (
+                <span>
+                  <span class="lang-zh">{e.data.category}</span>
+                  <span class="lang-en" lang="en">{translateCategory(e.data.category)}</span>
+                </span>
+              )}
               {e.data.pubDate && (
                 <time datetime={dateString(e.data.pubDate)}>{dateString(e.data.pubDate)}</time>
               )}
             </p>
             <h2>
-              <a href={url(e.data.route)}>{e.data.title}</a>
+              <a href={url(e.data.route)}>
+                <span class="lang-zh">{e.data.title}</span>
+                <span class="lang-en" lang="en">{e.data.titleEn || e.data.title}</span>
+              </a>
             </h2>
-            <p>{e.data.summary}</p>
+            <p class="lang-zh">{e.data.summary}</p>
+            <p class="lang-en" lang="en">{e.data.summaryEn || e.data.summary}</p>
             <div class="idea-foot">
               <TagLinks tags={e.data.tags.filter((t) => t !== e.data.category).slice(0, 2)} />
               <a href={url(e.data.route)}>
-                展开这条想法 <span aria-hidden="true">→</span>
+                <span class="lang-zh">展开这条想法</span>
+                <span class="lang-en" lang="en">Read note</span> <span aria-hidden="true">→</span>
               </a>
             </div>
           </article>
@@ -214,7 +294,14 @@ const rowAttrs = (e: Entry) => ({
     )
   }
   <div class="archive-empty" data-empty hidden={items.length > 0}>
-    <h2>没有符合条件的{labels[kind]}</h2><p>可以更换关键词或主题。</p>
+    <h2>
+      <span class="lang-zh">没有符合条件的{labels[kind]}</span>
+      <span class="lang-en" lang="en">No matching {SECTION_LABELS_EN[kind].toLowerCase()}</span>
+    </h2>
+    <p>
+      <span class="lang-zh">可以更换关键词或主题。</span>
+      <span class="lang-en" lang="en">Try a different keyword or topic filter.</span>
+    </p>
   </div>
   <slot />
 </section>

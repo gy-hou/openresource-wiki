@@ -1,4 +1,5 @@
 ---
+import { isSameTerm, translateTag } from '../../config/i18n';
 import { tagHref } from './content';
 const { tags = [] } = Astro.props as { tags?: string[] };
 ---
@@ -6,9 +7,23 @@ const { tags = [] } = Astro.props as { tags?: string[] };
 {
   tags.length > 0 && (
     <div class="view-tags">
-      {tags.map((t) => (
-        <a href={tagHref(t)}>{t}</a>
-      ))}
+      {tags.map((t) => {
+        const en = translateTag(t);
+        const same = isSameTerm(t, en);
+        return (
+          <a href={tagHref(t)}>
+            {same ? (
+              t
+            ) : (
+              <>
+                <span class="lang-zh">{t}</span>
+                <span class="bilingual-inline-sep"> · </span>
+                <span class="lang-en" lang="en">{en}</span>
+              </>
+            )}
+          </a>
+        );
+      })}
     </div>
   )
 }

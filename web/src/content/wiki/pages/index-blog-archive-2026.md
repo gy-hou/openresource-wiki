@@ -2,8 +2,10 @@
 key: index-blog-archive-2026
 type: page
 title: 2026 年文章
+titleEn: "2026 Articles"
 route: /blog/archive/2026/
 summary: 浏览2026 年发表的文章。
+summaryEn: "Browse articles published in 2026."
 tags: []
 legacyLinks:
 - id: manus
@@ -37,4 +39,13 @@ legacyLinks:
 
 <span id="2026"></span>
 
+<div class="bi-zh lang-zh">
+
 [全部文章](../../)
+
+</div>
+<div class="bi-en lang-en" lang="en">
+
+[All Articles](../../)
+
+</div>
